@@ -1,5 +1,7 @@
 # Histórico de versões
 
+> **Não use as versões 0.1.0, 0.2.0 e 0.3.0 com dados reais.** Elas podem apagar pastas suas chamadas `vetores`, `quadros` ou `respostas`, se a pasta de saída for a pasta das cartas, e podem gravar em texto claro, no `tarefa.json`, a senha de um WMS. Se já usou um WMS com senha, apague os `tarefa.json` antes de compartilhar a saída.
+
 ## 0.2.0 (27/12/2026)
 
 - **A IA não contorna mais nada.** Para o que falta na carta, ela diz a célula do quadro e uma opção fechada, e o plugin calcula o tamanho.
