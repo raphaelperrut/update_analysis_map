@@ -32,7 +32,7 @@ Confira a **escala** de cada linha: ela define os tamanhos mínimos. As opções
 
 No caminho do agente, ele vê o nome das pastas. **Não ponha o ano no nome do arquivo da carta**, para não influenciar a resposta.
 
-**Pasta de saída.** Guarda tudo o que é gerado. Se você parar no meio, clique em **Avaliar cartas** de novo: só os quadros que faltam são enviados. Trocar a imagem, a escala, o arquivo da carta ou a versão do plugin refaz os quadros e **apaga as respostas anteriores** daquela carta.
+**Pasta de saída.** Guarda tudo o que é gerado. **Use uma pasta nova e vazia, nunca a pasta das cartas**: o plugin refaz subpastas chamadas `quadros`, `respostas` e `vetores` e apagaria as suas, se tivessem esses nomes. Se você parar no meio, clique em **Avaliar cartas** de novo: só os quadros que faltam são enviados. Trocar a imagem, a escala, o arquivo da carta ou a versão do plugin refaz os quadros e **apaga as respostas anteriores** daquela carta.
 
 Clique em **Avaliar cartas**. Pela API, a janela mostra o número de perguntas e o custo estimado, e pede confirmação antes de enviar.
 

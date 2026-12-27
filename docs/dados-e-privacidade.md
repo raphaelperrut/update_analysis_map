@@ -17,16 +17,20 @@ Se a imagem atual for um WMS ou XYZ, o servidor dela também recebe os pedidos d
 
 A chave digitada é guardada cifrada no cofre de senhas do QGIS. Não é gravada na pasta de saída nem no projeto. Nunca ponha uma chave em arquivo deste repositório.
 
+## Antes de compartilhar uma pasta de saída
+
+O `tarefa.json` e o `resultado.json` guardam caminhos do seu computador. Se a imagem for um WMS com senha na conexão, o `tarefa.json` pode guardar essa senha em texto claro. Não compartilhe a pasta sem olhar esses arquivos. O `relatorio.html` e o `ranking.csv` não trazem esses dados.
+
 ## O que o código faz no computador
 
 Leitura do código da 0.2.0 em 27/12/2026 (feita com IA, em sessão separada da que o escreveu). Não foi encontrado indício de código malicioso:
 
 - o único endereço de rede no código é `api.anthropic.com`, e o envio só parte do botão **Avaliar cartas**;
 - não há execução de comandos do sistema nem de código recebido de fora;
-- grava e apaga arquivos só dentro da pasta de saída escolhida;
+- grava e apaga arquivos só dentro da pasta de saída. Se ela for a pasta das cartas, pode apagar subpastas suas chamadas `quadros`, `respostas` ou `vetores`: use uma pasta vazia;
 - do zip da carta, extrai só GeoPackage e shapefile.
 
-Isso não é garantia de segurança. **No caminho por MCP**, o complemento do QGIS precisa permitir que o agente execute código Python, o que dá a ele o mesmo acesso que o QGIS tem ao computador. Esse complemento é de terceiros e não foi analisado.
+Isso não é garantia de segurança. **No caminho por MCP**, o complemento do QGIS precisa permitir que o agente execute código Python, o que dá a ele o mesmo acesso que o QGIS tem ao computador. Textos de uma carta recebida de terceiros também chegam ao agente: avalie por MCP só cartas de origem conhecida.
 
 ## Direitos sobre a imagem
 
