@@ -14,7 +14,7 @@ Nenhuma das duas tem ferrovia.
 ### Barreiras: leia com cuidado
 
 - **Área edificada 0,00** é efeito da regra. As manchas urbanas de 1978 têm menos de 25 mm² na carta e não contam como existentes, enquanto a imagem mostra 1.944 ha novos. Houve crescimento, mas o zero vem do [problema 1](limites.md#problemas-graves-da-010). Sem esse conjunto, a média da carta seria 0,50, e não 0,38.
-- **Vias 0,28** pode misturar mudança real com estrada que não se vê a 10 m por pixel, o [problema 2](limites.md#problemas-graves-da-010). Nenhuma estrada foi marcada como "não dá para ver".
+- **Vias 0,28** pode misturar mudança real com estrada que não se vê a 10 m por pixel, o [problema 2](limites.md#problemas-graves-da-010). Nenhuma estrada foi marcada como "não dá para ver". Uma revisão posterior, com zoom maior, de 18 pontos de estrada marcados "não existe" achou a estrada bem visível em 3 e um traço fraco em outros 4. Ou seja, parte das marcas estava errada e a nota saiu baixa demais. O teste está sendo refeito com 5,1 m por pixel.
 - Os 520,6 km de **estradas novas** não foram verificados. No mapa são sobretudo linhas retas entre lavouras: podem ser estradas, divisas ou aceiros.
 - **Hidrografia 0,88**: os rios continuam no lugar; o que mudou foram represas e reservatórios novos (91 ha).
 - **Edificação** vem de uma amostra de 96 das 291.
@@ -66,7 +66,7 @@ O teste mostra que o programa roda e que a conta funciona. **Não mostra que a n
 
 ## Teste do programa
 
-A janela foi percorrida do começo ao fim no QGIS 3.34.4 (Qt 5) e no 4.4.1 (Qt 6), em Linux, com a folha Seropédica 1:25.000 do IBGE (EDGV 2.1.3), imagem CBERS-4A de 2 m e um servidor que imita a API. Foram exercitados: chave errada, limite de envio, resposta cortada, resposta lenta, cancelamento, revisão de marca e recálculo. Tudo passou.
+A janela foi percorrida do começo ao fim no QGIS 3.34.4 (Qt 5) e no 4.4.1 (Qt 6), em Linux, com um recorte 1:25.000 da região de Seropédica (RJ) feito da base BC25_RJ do IBGE (EDGV 2.1.3), imagem CBERS-4A de 2 m e um servidor que imita a API. Foram exercitados: chave errada, limite de envio, resposta cortada, resposta lenta, cancelamento, revisão de marca e recálculo. Tudo passou.
 
 Falta testar no Windows, com um WMS real e com um zip EDGV 3.0 Topo saído da produção.
 

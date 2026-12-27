@@ -14,7 +14,7 @@ Exemplo: 300 km de drenagem conferindo, mais uma represa nova de 1 ha, dão **hi
 
 ### 2. Em 1:100.000 a IA vê pouca resolução
 
-Cada quadro tem 1.512 pixels de lado, o que dá cerca de 10,2 m por pixel em 1:100.000. Uma estrada de terra de 5 m ocupa meio pixel, e a IA pode dizer que ela não existe quando só não dá para vê-la.
+Cada quadro tem 1.512 pixels de lado, o que dá cerca de 10,2 m por pixel em 1:100.000. Uma estrada de terra de 5 m ocupa meio pixel, e a IA pode dizer que ela não existe quando só não dá para vê-la. Isso aconteceu no teste: de 18 pontos marcados "não existe" e revistos com zoom maior, a estrada estava bem visível em 3 e com traço fraco em outros 4.
 
 **Até a correção:** não confie na nota de vias em 1:100.000 sem rever as marcas "não existe" no mapa.
 
