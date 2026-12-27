@@ -15,7 +15,8 @@ from .quadros import _caminho, _suaviza
 
 ANOS_CARTA_RECENTE = 5  # carta até este número de anos mais velha que a imagem, com nota baixa: investigar
 CORES = {"em dia": "#cfe8cf", "olhar com calma": "#fbe7a8", "atualizar": "#f4b9ae",
-         "não avaliável": "#dddddd", "não há": "#f6f6f6"}
+         "não avaliável": "#dddddd", "não há": "#f6f6f6",
+         "só na imagem": "#ddd0f0"}
 COR_MARCA = {"confere": "#2e8b3d", "mudou_em_parte": "#e0a100", "mudou_de_tipo": "#c8321e",
              "nao_existe": "#c8321e", "nao_da_para_ver": "#9a9a9a", "nova": "#7a2fd0"}
 NOME_MARCA = {"confere": "confere", "mudou_em_parte": "mudou em parte", "mudou_de_tipo": "mudou de tipo",
@@ -37,11 +38,16 @@ def nt(v):
     return "–" if v is None else f"{v:.2f}".replace(".", ",")
 
 
+def _virgula(v):
+    return f"{v:.1f}".replace(".", ",")
+
+
 def legenda(lim):
     """[(cor, texto)] do sentido da nota, igual na janela e no relatório."""
     return [(CORES["em dia"], f"{nt(lim[0])} a 1: em dia"),
             (CORES["olhar com calma"], f"{nt(lim[1])} a {nt(lim[0])}: olhar com calma"),
             (CORES["atualizar"], f"0 a {nt(lim[1])}: atualizar"),
+            (CORES["só na imagem"], "sem nota: falta na carta, só na imagem"),
             (CORES["não avaliável"], "sem nota: não avaliável")]
 
 
@@ -80,10 +86,12 @@ def frase(r):
         lst = [x.lower() for x in lst]
         return lst[0] if len(lst) == 1 else ", ".join(lst[:-1]) + " e " + lst[-1]
     at, olhar = por_parecer(r, "atualizar"), por_parecer(r, "olhar com calma")
-    if not at and not olhar:
+    novos = [K.NOME_COMPONENTE[c] for v in r["conjuntos"].values() for c in v["so_na_imagem"]]
+    if not at and not olhar and not novos:
         t = "nada a atualizar agora" if r["nota"] is not None else "não foi possível avaliar"
     else:
-        t = "; ".join(([f"atualizar {junta(at)}"] if at else []) + ([f"olhar com calma {junta(olhar)}"] if olhar else []))
+        t = "; ".join(([f"atualizar {junta(at)}"] if at else []) + ([f"olhar com calma {junta(olhar)}"] if olhar else [])
+                      + ([f"ver o que surgiu e a carta não tinha: {junta(novos)}"] if novos else []))
     return t[0].upper() + t[1:]
 
 
@@ -102,6 +110,15 @@ def _medida(comp, v):
     else:
         s = f"{v:,.0f}"
     return s.replace(",", "x").replace(".", ",").replace("x", ".")
+
+
+def _conferido(comp, v):
+    """Proporção olhada; na edificação e nas ruas, o tamanho da amostra."""
+    if comp == "arruamento" and v["conferido"] < 0.999:
+        return f"amostra de {_medida(comp, v['V'] + v['X'])} ({pct(v['conferido'])})"
+    if comp == "edificacao" and v["conferido"] < 0.999:
+        return f"amostra de {v['V'] + v['X']:.0f} ({pct(v['conferido'])})"
+    return pct(v["conferido"])
 
 
 def mapa(r, largura=900):
@@ -125,7 +142,7 @@ def mapa(r, largura=900):
                 continue
             cor = QColor(COR_MARCA["nova" if pre == "novas" else f["marca"]])
             g = f.geometry()
-            if s == "p" or f["componente"] == "edificacao":
+            if s == "p" or (f["componente"] == "edificacao" and pre != "novas"):
                 c = g.centroid().asPoint()
                 p.setPen(QPen(QColor("#ffffff"), 0.8))
                 p.setBrush(cor)
@@ -195,11 +212,13 @@ def grava_html(resultados, arq):
              "carta + o que é novo na imagem)</b>. Linhas são medidas em metros, áreas em m² e edificações por "
              "quantidade. O que não deu para ver fica fora da conta. A IA só marca se cada feição confere; quem "
              "calcula é o plugin. Nas vias vale a menor nota entre estradas e ruas; na hidrografia, entre "
-             "drenagem e massa d'água. A nota da carta é a média simples dos conjuntos avaliados.</p>")
+             "drenagem e massa d'água. A nota da carta é a média simples dos conjuntos avaliados. O que a carta não tinha entre as feições "
+             "principais e aparece na imagem fica sem nota e sai como aviso.</p>")
     for i, r in enumerate(rs, 1):
         h.append(f"<h2 id='c{i}'>{i}. {e(r['nome'])}: nota {nt(r['nota'])}</h2><p>{e(frase(r))}.</p><p class=s>"
                  f"{e(r['modelagem'])}; vetores: {e(r['data_vetores'] or 'sem data')}; imagem: {e(r['imagem'])}, "
-                 f"{e(r['data_imagem'] or 'sem data')}; folha: {e(r['moldura'])}"
+                 f"{e(r['data_imagem'] or 'sem data')}; "
+                 f"{_virgula(r['res'])} m por pixel enviado à IA; folha: {e(r['moldura'])}"
                  f"{'; marcas revisadas pelo operador' if r['revisado'] else ''}.</p>")
         h.append(f"<img alt='Carta colorida pelas marcas' src='data:image/png;base64,{mapa(r)}'><p class=s><b>Legenda do mapa:</b> "
                  f"{itens_legenda(legenda_marcas())}</p><div class='rolar'><table><tr><th>Feições<th>Na carta (T)<th>Conferido<th>Não deu para ver (X)"
@@ -209,7 +228,7 @@ def grava_html(resultados, arq):
                 h.append(f"<tr><td>{K.NOME_COMPONENTE[c]}<td colspan=6 class=s>não há feições deste tipo entre as "
                          "principais da carta, nem novas na imagem</tr>")
                 continue
-            h.append(f"<tr><td>{K.NOME_COMPONENTE[c]}<td class=n>{_medida(c, v['T'])}<td class=n>{pct(v['conferido'])}"
+            h.append(f"<tr><td>{K.NOME_COMPONENTE[c]}<td class=n>{_medida(c, v['T'])}<td class=n>{_conferido(c, v)}"
                      f"<td class=n>{_medida(c, v['X'])}<td class=n>{_medida(c, v['C'])} de {_medida(c, v['V'])}"
                      f"<td class=n>{_medida(c, v['N'])}<td class='n g'>"
                      f"{nt(v['nota']) if v['nota'] is not None else e(v['situacao'])}</tr>")

@@ -366,7 +366,7 @@ class Janela(QDialog):
             self.estado.setText(f"Quadros prontos. Peça ao seu agente: “Siga as instruções de {arq}”. "
                                 "Quando ele terminar, clique em Calcular notas.")
             return
-        im = sum(1 if q["tipo"] == "edificacoes" else 2 for _, _, q in itens)
+        im = sum(2 if q["tipo"] == "quadro" else 1 for _, _, q in itens)
         pe, ps = PRECO[self.modelo.currentText()]
         custo = ((im * TOKENS_IMAGEM + len(itens) * TOKENS_TEXTO) * pe + len(itens) * TOKENS_SAIDA * ps) / 1e6
         if QMessageBox.question(self, "Aderência de Cartas", f"Serão {len(itens)} perguntas à IA, custo estimado de "

@@ -1,5 +1,17 @@
 # Histórico de versões
 
+## 0.2.0 (27/12/2026)
+
+- **A IA não contorna mais nada.** Para o que falta na carta, ela diz a célula do quadro e uma opção fechada, e o plugin calcula o tamanho.
+- **Conjunto que só aparece na imagem** fica sem nota, como "só na imagem", e fora da média. Corrige o primeiro problema grave da 0.1.0.
+- **Quadros menores em 1:100.000 e 1:250.000**, para estradas estreitas aparecerem. Trata o segundo problema grave: em 1:100.000 são 8 × 8 quadros, com cerca de 5 m por pixel em vez de 10. O relatório informa a resolução e avisa quando ela é baixa.
+- **Ruas** conferidas em recortes ampliados ao longo da malha. Antes era uma pergunta só para todas as ruas do quadro.
+- **Vegetação apagada:** o plugin acha os pedaços da folha sem cobertura e pergunta o que há ali.
+- **Carta inteira no desenho:** as feições menores aparecem finas e sem etiqueta.
+- **Loteamento ralo** que a carta mostra casa a casa não conta mais como área edificada que falta.
+- **Uso sem cliques:** módulo `aderencia_cartas.api` e o agente em `agente/avaliador-de-cartas/`.
+- As respostas gravadas com versões anteriores não servem nesta. Os quadros são refeitos.
+
 ## 0.1.0 (27/12/2026)
 
 Primeira versão, experimental.
@@ -10,7 +22,7 @@ Primeira versão, experimental.
 - Calcula a nota por conjunto de feições e por carta, e gera `relatorio.html` e `ranking.csv`.
 - Permite corrigir as marcas da IA no mapa e recalcular.
 
-Problemas graves conhecidos, em [docs/limites.md](docs/limites.md#problemas-graves-da-010):
+Problemas graves, tratados na 0.2.0:
 
 - uma feição nova pequena pode levar um conjunto inteiro a nota 0;
-- em 1:100.000 a IA vê a imagem com cerca de 10 m por pixel, pouco para estrada de terra.
+- em 1:100.000 a IA vê a imagem com cerca de 10 m por pixel, pouco para estrada de terra. De 18 pontos marcados "não existe" no teste e revistos com zoom maior, a estrada estava bem visível em 3 e com traço fraco em outros 4.

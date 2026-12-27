@@ -59,11 +59,10 @@ MIN_MM = {
     "vegetacao": 40.0,  # mm²
 }
 MIN_DRENAGEM_COM_NOME_MM = 10.0
-MIN_MALHA_MM = 40.0  # malha de ruas somada dentro do quadro
+MIN_MALHA_MM = 40.0  # malha de ruas somada na folha
 MIN_PEDACO_MM = 6.0  # pedaço menor que isto, dentro de um quadro, não recebe etiqueta
 MAX_POR_QUADRO = {
     "via": 10,
-    "arruamento": 1,
     "ferrovia": 4,
     "drenagem": 8,
     "massa_dagua": 6,
@@ -72,24 +71,23 @@ MAX_POR_QUADRO = {
 }
 MAX_EDIFICACOES = 96  # por carta
 
-# ---- o que é preciso para contar como novo ----
-MIN_NOVA_MM = {
-    "via": 10.0,
-    "ferrovia": 10.0,
-    "drenagem": 10.0,
-    "massa_dagua": 16.0,
-    "area_edificada": 25.0,
-    "vegetacao": 25.0,
-}
-# distância até a carta antiga dentro da qual uma linha "nova" é tida como a mesma, em mm
-FOLGA_MM = {"via": 2.0, "ferrovia": 2.0, "drenagem": 4.0, "edificacao": 2.0}
+# ---- o que falta na carta ----
+CELULAS = 6  # o quadro é dividido em 6 x 6 células, de A1 a F6
+FRACOES_CELULA = (10, 25, 50, 75, 100)  # parte da célula ocupada pelo que falta
+RAIO_CASA_MM = 2.0  # terreno em volta de cada edificação da carta que já conta como ocupação representada
+MAX_VAOS = 10  # vãos sem cobertura do solo perguntados por quadro
+MAX_VAO_NA_FOLHA = 0.5  # acima disto a carta não fecha o terreno com vegetação, e os vãos não são falta
 
 # ---- quadros ----
 MARGEM = 0.06  # faixa de contexto em volta do quadro
 PIXELS = 1512  # lado da imagem: cabe sem redução nos modelos atuais (54 x 54 blocos de 28 px)
 LADO_QUADRO_MM = 145.0  # tamanho-alvo do quadro; dá 4 x 4 em uma folha padrão
+LADO_QUADRO_MENOR_MM = 72.5  # em escalas menores que 1:50.000; dá 8 x 8, para a estrada de terra aparecer
+RESOLUCAO_BOA = 6.0  # metros por pixel; acima disso o relatório avisa
 MOSAICO = 4  # 4 x 4 recortes de edificação por imagem
 LADO_RECORTE_MM = 6.0  # 150 m em 1:25.000
+MAX_RECORTES_RUA = 48  # por carta, a distâncias iguais ao longo das ruas
+LADO_RECORTE_RUA_MM = 10.0  # 250 m em 1:25.000
 
 # ---- parecer: valores iniciais, a calibrar com cartas da DSG ----
 LIMITE_NAO_ATUALIZAR = 0.90

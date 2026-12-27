@@ -26,8 +26,20 @@ class Nota(unittest.TestCase):
 
     def test_vazio_so_novo_e_nao_avaliavel(self):
         self.assertIsNone(nota.nota_componente(0, [], 0)["nota"])
-        self.assertEqual(nota.nota_componente(0, [], 5)["nota"], 0.0)
+        r = nota.nota_componente(0, [], 5)
+        self.assertIsNone(r["nota"])
+        self.assertEqual(r["situacao"], "só na imagem")
         self.assertEqual(nota.nota_componente(9, [(9, "nao_da_para_ver", 0)], 0)["situacao"], "não avaliável")
+
+    def test_represa_nova_nao_zera_a_hidrografia(self):
+        """300 km de drenagem conferindo e uma represa de 1 ha em carta sem massa d'água."""
+        c = {"drenagem": nota.nota_componente(300000, [(300000, "confere", 100)], 0),
+             "massa_dagua": nota.nota_componente(0, [], 10000), "vegetacao": nota.nota_componente(0, [], 7)}
+        r = nota.resume_carta(c, {"drenagem": "H", "massa_dagua": "H", "vegetacao": "V"}, 0.9, 0.75)
+        self.assertEqual(r["conjuntos"]["H"]["nota"], 1.0)
+        self.assertEqual(r["conjuntos"]["H"]["so_na_imagem"], ["massa_dagua"])
+        self.assertEqual(r["conjuntos"]["V"]["parecer"], "só na imagem")
+        self.assertEqual(r["nota"], 1.0)
 
     def test_conjunto_e_a_menor_e_carta_e_a_media(self):
         c = {"a": nota.nota_componente(1, [(1, "confere", 100)], 0), "b": nota.nota_componente(1, [(1, "confere", 100)], 1),

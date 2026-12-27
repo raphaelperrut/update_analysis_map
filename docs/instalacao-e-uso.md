@@ -14,6 +14,8 @@
 
 ## Aba 1: Cartas e imagem
 
+![Aba Cartas e imagem com as duas folhas de Palmas, a camada CBERS-4A e o agente escolhido](figuras/janela_cartas_e_imagem.png)
+
 **Cartas.** Use *Adicionar cartas* para escolher arquivos (`.zip`, `.gpkg`, `.shp`) ou *Adicionar pasta* para incluir um lote. Em uma pasta, cada zip ou GeoPackage vira uma carta, e cada subpasta com shapefiles também. Vários `.shp` da mesma pasta são uma carta só.
 
 Confira a **escala** de cada linha: ela define os tamanhos mínimos. As opções são 1:25.000, 1:50.000, 1:100.000 e 1:250.000. O **mês/ano dos vetores** é só informativo e não muda a nota.
@@ -30,11 +32,13 @@ Confira a **escala** de cada linha: ela define os tamanhos mínimos. As opções
 
 No caminho do agente, ele vê o nome das pastas. **Não ponha o ano no nome do arquivo da carta**, para não influenciar a resposta.
 
-**Pasta de saída.** Guarda tudo o que é gerado. Se você parar no meio, clique em **Avaliar cartas** de novo: só os quadros que faltam são enviados.
+**Pasta de saída.** Guarda tudo o que é gerado. Se você parar no meio, clique em **Avaliar cartas** de novo: só os quadros que faltam são enviados. Trocar a imagem, a escala, o arquivo da carta ou a versão do plugin refaz os quadros e **apaga as respostas anteriores** daquela carta.
 
 Clique em **Avaliar cartas**. Pela API, a janela mostra o número de perguntas e o custo estimado, e pede confirmação antes de enviar.
 
 ## Aba 2: Resultado
+
+![Aba Resultado com o ranking, a legenda e os limites](figuras/janela_resultado.png)
 
 A tabela traz as cartas da menor nota para a maior, a nota de cada conjunto e o que fazer. Na pasta de saída ficam:
 
@@ -56,6 +60,10 @@ Os limites de 0,90 e 0,75 também são mudados nesta aba e valem depois de recal
 
 > Clicar em **Calcular notas** ou **Avaliar cartas** depois da revisão refaz as marcas a partir das respostas da IA e descarta as suas correções.
 
+## Sem cliques, com um agente
+
+O módulo `aderencia_cartas.api` tem as funções `preparar`, `pendentes`, `pergunta`, `responder` e `calcular`. Um agente de IA ligado ao QGIS por MCP pode usá-las para fazer a avaliação inteira. A pasta [`agente/avaliador-de-cartas`](../agente/avaliador-de-cartas/LEIA-ME.md) traz o roteiro pronto para o Claude. O caminho inteiro por MCP ainda não foi testado.
+
 ## Mensagens comuns
 
 | Mensagem | O que fazer |
@@ -65,3 +73,5 @@ Os limites de 0,90 e 0,75 também são mudados nesta aba e valem depois de recal
 | os vetores parecem deslocados cerca de N m | confira o sistema de coordenadas antes de usar a nota |
 | a moldura indica outra escala | corrija a escala na tabela e avalie de novo |
 | Há cartas com o mesmo nome | renomeie os arquivos |
+| cada pixel enviado à IA vale N m | estradas estreitas podem não aparecer; reveja as marcas de vias |
+| mais da metade da folha não tem cobertura do solo na carta | a vegetação que falta não foi avaliada |

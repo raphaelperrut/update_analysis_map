@@ -1,4 +1,4 @@
-# Aderência de Cartas 0.1.0
+# Aderência de Cartas 0.2.0
 
 Plugin do QGIS que compara os vetores de uma ou mais cartas com uma imagem atual e diz quais cartas e quais conjuntos de feições precisam ser atualizados. É uma triagem: olha as feições principais da folha inteira e não extrai feições novas para uso na carta.
 
@@ -24,11 +24,13 @@ Os limites são **provisórios**: foram escolhidos sem calibração com cartas d
 5. Clique em **Avaliar cartas**. No fim, a aba Resultado mostra o ranking, da menor nota para a maior, e a pasta de saída recebe `relatorio.html` e `ranking.csv`.
 6. Para corrigir a IA, carregue as marcas no mapa, edite, salve e clique em Recalcular.
 
+**Sem cliques, por um agente ligado ao QGIS (MCP):** o módulo `aderencia_cartas.api` tem as funções `preparar`, `pendentes`, `pergunta`, `responder` e `calcular`. Exemplo no começo de `api.py`. Nenhuma delas altera a carta.
+
 Se parar no meio, clique em Avaliar de novo: só os quadros que faltam são enviados.
 
 ## A fórmula
 
-A IA não dá nota. Para cada feição ela marca uma opção: confere; mudou em parte (25, 50 ou 75% ainda confere); mudou de tipo; não existe; não dá para ver. Também contorna o que é novo. O plugin mede e calcula:
+A IA não dá nota. Para cada feição ela marca uma opção: confere; mudou em parte (25, 50 ou 75% ainda confere); mudou de tipo; não existe; não dá para ver. Para o que falta na carta, ela só diz a célula do quadro (de A1 a F6) e uma opção fechada. **Ela não desenha, não dá coordenadas e não extrai nada.** O plugin mede e calcula:
 
 - **T**: tamanho das feições principais na carta (metros, m² ou quantidade)
 - **V**: parte de T conferida e visível
@@ -53,32 +55,60 @@ Quando tudo foi conferido e visto, vira **nota = C / (T + N)**: o que coincide d
 
 **Do conjunto à carta.** Vias de deslocamento ficam com a menor nota entre estradas e ruas; hidrografia, com a menor entre drenagem e massa d'água. A nota da carta é a média simples dos conjuntos avaliados.
 
+## O que a IA responde
+
+| Pergunta | Opções |
+|---|---|
+| Cada feição principal, com etiqueta, ainda bate com a imagem? | confere, mudou em parte, mudou de tipo, não existe, não dá para ver |
+| Recortes ampliados ao longo das ruas: as linhas caem nas ruas? | as mesmas, menos mudou de tipo |
+| Recortes ampliados das edificações: há construção no lugar? | confere, não existe, não dá para ver |
+| Vãos: pedaços da folha sem nenhuma cobertura na carta, achados pelo próprio plugin. O que há ali? | nada a representar, vegetação ou cultivo, água, ou só uma parte |
+| Faltas: em qual das 36 células do quadro há algo que a carta não tem? | estrada, ferrovia, drenagem, ruas, água, área edificada, edificação |
+
+## Como a falta vira tamanho (N)
+
+| Falta | Quanto soma em N |
+|---|---|
+| Estrada, ferrovia, drenagem | o lado da célula, uma vez por célula |
+| Água, área edificada | a parte da célula informada (10, 25, 50, 75 ou 100%), menos o que a carta já tem ali |
+| Área edificada onde a carta já mostra as casas uma a uma | desconta 2 mm em volta de cada edificação da carta |
+| Ruas | a parte da célula vezes os metros de rua por m² de área edificada, medidos na própria carta |
+| Edificação | o número de construções |
+| Vegetação (vãos) | a área exata do vão |
+
+É uma medida grossa, própria para triagem. Em 1:25.000 a célula tem perto de 580 m.
+
 ## O que entra na conta
 
 Tamanhos em milímetros na escala da carta (1 mm = 50 m em 1:50.000):
 
-| Feição | Entra se tiver pelo menos | Máximo por quadro |
+| Feição | Entra se tiver pelo menos | Máximo |
 |---|---|---|
-| Estradas (trecho contínuo) | 40 mm | 10 |
-| Ruas (todas juntas no quadro) | 40 mm somados | 1 |
-| Ferrovia | 10 mm | 4 |
-| Drenagem | 80 mm, ou 10 mm se tiver nome | 8 |
-| Massa d'água | 16 mm² | 6 |
-| Área edificada | 25 mm² | 6 |
-| Vegetação | 40 mm² | 10 |
-| Edificação | todas as que ficam fora de área edificada; dentro, só as que não são genéricas | até 96 por carta |
+| Estradas (trecho contínuo) | 40 mm | 10 por quadro |
+| Ruas | 40 mm somados na folha | 48 recortes de 10 mm por carta |
+| Ferrovia | 10 mm | 4 por quadro |
+| Drenagem | 80 mm, ou 10 mm se tiver nome | 8 por quadro |
+| Massa d'água | 16 mm² | 6 por quadro |
+| Área edificada | 25 mm² | 6 por quadro |
+| Vegetação | 40 mm² | 10 por quadro, mais até 10 vãos |
+| Edificação | todas as que ficam fora de área edificada; dentro, só as que não são genéricas | 96 por carta |
 
-Quando há mais feições que o máximo, valem as maiores do quadro, e a proporção que confere é estendida ao resto. A coluna "Conferido" do relatório diz quanto foi olhado. As edificações são escolhidas por espaçamento regular no terreno quando passam de 96.
+Quando há mais feições que o máximo, valem as maiores do quadro, e a proporção que confere é estendida ao resto. A coluna "Conferido" do relatório diz quanto foi olhado. **Ruas e edificações são conferidas por amostra**, a distâncias iguais; estradas, água, área edificada e vegetação são conferidas na folha inteira.
 
-A folha é dividida em 4 × 4 quadros. Uma carta com muitas edificações dá 22 perguntas à IA e 38 imagens.
+A folha é dividida em 4 × 4 quadros até 1:50.000 e em 8 × 8 nas escalas menores. Uma carta 1:25.000 ou 1:50.000 dá até 25 perguntas à IA, com 41 imagens. Nos testes, um agente do Claude levou de 4 a 8 minutos por carta.
 
 ## Limites conhecidos
 
-- Estradas e caminhos sob mata não aparecem: ficam "não dá para ver" e saem da conta. Se faltarem na carta, a IA não tem como notar.
-- Se a carta não tem um conjunto (por exemplo, vegetação), ele não é avaliado e não entra na média.
-- Área edificada menor que 25 mm² não conta como existente. Se uma cidade pequena cresceu muito desde então, a nota do conjunto vai a 0.
-- Ruas novas só entram se a carta tiver malha de ruas para estimar o comprimento.
-- A nota depende da imagem: resolução baixa ou imagem velha baixam a qualidade da resposta.
+- **Drenagem que falta na carta passa despercebida.** No teste, nenhum dos 8 cursos apagados foi apontado.
+- Rua que falta dentro do bairro é vista só em parte.
+- O que está sob mata não aparece: fica "não dá para ver" e sai da conta.
+- Os vãos só funcionam quando a carta fecha o terreno com vegetação, água e área edificada. Se mais de metade da folha não tem cobertura, a vegetação que falta não é avaliada, e o relatório avisa.
+- Loteamento ralo que a carta mostra casa a casa não conta como área edificada que falta. Se ele adensou, a nota pode ficar alta demais.
+- Campo ou cultivo com loteamento ralo por cima pode ser marcado como mudança de tipo e baixar a nota da vegetação de uma carta em dia.
+- Represa seca pode ser marcada como mudança. Olhe a estação do ano da imagem.
+- Se a carta não tem um conjunto, ele não é avaliado e não entra na média. O que só aparece na imagem é listado como "só na imagem".
+- Ruas novas só entram se a carta tiver malha de ruas em área edificada para estimar o comprimento.
+- A nota depende da imagem: resolução baixa ou imagem velha pioram a resposta.
 - Uma carta recente com nota baixa sai marcada como "investigar".
 
 Nomes de camadas tirados dos modelos públicos da DSG (github.com/dsgoficial/modelagens). Licença do plugin: GPL-2.0 ou posterior.

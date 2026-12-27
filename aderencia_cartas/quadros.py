@@ -9,6 +9,7 @@ from qgis.PyQt.QtGui import QColor, QFont, QImage, QPainter, QPainterPath, QPen
 from . import classes as K
 from . import geometria
 
+COR_VAO = "#ffffff"
 NEGRITO = QFont.Weight.Bold if hasattr(QFont, "Weight") else QFont.Bold
 
 
@@ -95,13 +96,61 @@ def sorteio_regular(edif, maximo):
     return [o[int((i + 0.5) * passo)] for i in range(maximo)]
 
 
+def trechos_de_rua(malha, folha, escala):
+    """Recortes a distâncias iguais ao longo da malha: [(centro, ruas dentro do recorte)]."""
+    linhas = [p for g in malha for p in g.intersection(folha).asGeometryCollection()
+              if p.type() == QgsWkbTypes.LineGeometry and p.length() > 0]
+    total = sum(p.length() for p in linhas)
+    if total < K.MIN_MALHA_MM * escala / 1000.0:
+        return 0.0, []
+
+    def chave(g):
+        p = g.centroid().asPoint()
+        faixa = int(p.y() // 1500)
+        return faixa, p.x() if faixa % 2 else -p.x()
+    linhas.sort(key=chave)
+    lado = K.LADO_RECORTE_RUA_MM * escala / 1000.0
+    n = max(1, min(K.MAX_RECORTES_RUA, round(total / (2 * lado))))
+    alvos = [(i + 0.5) * total / n for i in range(n)]
+    idx = QgsSpatialIndex()
+    for i, g in enumerate(linhas):
+        f = QgsFeature(i)
+        f.setGeometry(g)
+        idx.addFeature(f)
+    saida, andado = [], 0.0
+    for g in linhas:
+        while alvos and alvos[0] <= andado + g.length():
+            c = g.interpolate(alvos.pop(0) - andado).asPoint()
+            r = QgsRectangle(c.x() - lado / 2, c.y() - lado / 2, c.x() + lado / 2, c.y() + lado / 2)
+            dentro = _limpa(QgsGeometry.collectGeometry(
+                [linhas[k].intersection(QgsGeometry.fromRect(r)) for k in idx.intersects(r)]), 1)
+            if not dentro.isEmpty():
+                saida.append((c, dentro))
+        andado += g.length()
+    return total, saida
+
+
+def vaos_de_cobertura(fs, folha, escala):
+    """Partes da folha sem vegetação, água nem área edificada na carta. É conta de geometria, sem imagem."""
+    mm = escala / 1000.0
+    cheio = une([f["geom"].makeValid() for f in fs if f["componente"] in ("vegetacao", "massa_dagua", "area_edificada")
+                 and f["geom"].type() == QgsWkbTypes.PolygonGeometry])
+    vao = folha.difference(cheio)
+    if vao.isEmpty() or vao.area() > K.MAX_VAO_NA_FOLHA * folha.area():
+        return [], vao.isEmpty()
+    vao = vao.buffer(-0.5 * mm, 4).buffer(0.5 * mm, 4).intersection(folha)  # tira frestas entre polígonos vizinhos
+    return [p for p in vao.asGeometryCollection() if p.type() == QgsWkbTypes.PolygonGeometry
+            and p.area() / mm**2 >= K.MIN_MM["vegetacao"]], True
+
+
 def monta(fs, folha, escala):
     """Devolve (totais por componente, quadros). Cada quadro traz os pedaços etiquetados."""
     mm = escala / 1000.0
     princ, malha, edif, urbana = escolhe_principais(fs, escala)
     r = folha.boundingBox()
-    nx = max(1, round(r.width() / (K.LADO_QUADRO_MM * mm)))
-    ny = max(1, round(r.height() / (K.LADO_QUADRO_MM * mm)))
+    alvo = (K.LADO_QUADRO_MM if escala <= 50000 else K.LADO_QUADRO_MENOR_MM) * mm
+    nx = max(1, round(r.width() / alvo))
+    ny = max(1, round(r.height() / alvo))
     cw, ch = r.width() / nx, r.height() / ny
     lado = max(cw, ch) * (1 + 2 * K.MARGEM)
     totais = {c: 0.0 for c in K.COMPONENTES}
@@ -110,11 +159,12 @@ def monta(fs, folha, escala):
             totais[comp] += g.length() if K.COMPONENTES[comp][1] == "linha" else g.area()
     totais["edificacao"] = float(len(edif))
     tem_vegetacao = any(f["componente"] == "vegetacao" for f in fs)
-    idx_malha = QgsSpatialIndex()
-    for i, g in enumerate(malha):
-        f = QgsFeature(i)
-        f.setGeometry(g)
-        idx_malha.addFeature(f)
+    vaos, fecha = vaos_de_cobertura(fs, folha, escala) if tem_vegetacao else ([], False)
+    idx = QgsSpatialIndex()
+    for i, f in enumerate(fs):
+        x = QgsFeature(i)
+        x.setGeometry(f["geom"])
+        idx.addFeature(x)
     quadros, n = [], 0
     for j in range(ny):
         for i in range(nx):
@@ -126,9 +176,9 @@ def monta(fs, folha, escala):
             q = {"nome": f"Q{n:02d}", "tipo": "quadro",
                  "nucleo": [nucleo.xMinimum(), nucleo.yMinimum(), nucleo.xMaximum(), nucleo.yMaximum()],
                  "x0": c.x() - lado / 2, "y1": c.y() + lado / 2, "res": lado / K.PIXELS,
-                 "tem_vegetacao": tem_vegetacao, "pedacos": []}
+                 "tem_vegetacao": tem_vegetacao, "cobertura_fecha": fecha, "pedacos": []}
             for comp, lst in princ.items():
-                if comp == "edificacao":
+                if comp not in K.MAX_POR_QUADRO:
                     continue
                 dim = 1 if K.COMPONENTES[comp][1] == "linha" else 2
                 ped = []
@@ -146,14 +196,23 @@ def monta(fs, folha, escala):
                 for k, (med, tipo, p) in enumerate(ped[:K.MAX_POR_QUADRO[comp]], 1):
                     q["pedacos"].append({"etiqueta": f"{K.LETRA[comp]}{k}", "comp": comp, "tipo": tipo,
                                          "medida": med, "wkt": p.asWkt(1)})
-            ruas = [malha[k].intersection(caixa) for k in idx_malha.intersects(nucleo)]
-            ruas = _limpa(QgsGeometry.collectGeometry([g for g in ruas if not g.isEmpty()]), 1) if ruas \
-                else QgsGeometry()
-            if not ruas.isEmpty() and ruas.length() / mm >= K.MIN_MALHA_MM:
-                totais["arruamento"] += ruas.length()
-                q["pedacos"].append({"etiqueta": "R1", "comp": "arruamento", "tipo": "malha de ruas (todas juntas)",
-                                     "medida": ruas.length(), "wkt": ruas.asWkt(1)})
+            ped = [p for g in vaos for p in _limpa(g.intersection(caixa), 2).asGeometryCollection()]
+            ped = sorted((p for p in ped if p.area() / mm**2 >= K.MIN_MM["vegetacao"] / 2), key=lambda p: -p.area())
+            for k, p in enumerate(ped[:K.MAX_VAOS], 1):
+                q["pedacos"].append({"etiqueta": f"L{k}", "comp": "vegetacao", "tipo": "vão sem cobertura", "vao": True,
+                                     "medida": p.area(), "wkt": p.asWkt(1)})
+            # o resto da carta entra no desenho, fino e sem etiqueta, para a IA saber que já está lá
+            q["fundo"] = [(("arruamento" if fs[k]["malha"] else fs[k]["componente"]), fs[k]["geom"])
+                          for k in idx.intersects(nucleo)]
             quadros.append(q)
+    # recortes de rua
+    totais["arruamento"], ruas = trechos_de_rua(malha, folha, escala)
+    for a in range(0, len(ruas), K.MOSAICO**2):
+        q = {"nome": f"S{a // K.MOSAICO**2 + 1:02d}", "tipo": "ruas", "pedacos": []}
+        for k, (c, g) in enumerate(ruas[a:a + K.MOSAICO**2], 1):
+            q["pedacos"].append({"etiqueta": f"R{k}", "comp": "arruamento", "tipo": "ruas do recorte",
+                                 "medida": g.length(), "wkt": g.asWkt(1), "centro": [c.x(), c.y()]})
+        quadros.append(q)
     # recortes de edificação
     esc = sorteio_regular(edif, K.MAX_EDIFICACOES)
     por_img = K.MOSAICO**2
@@ -270,6 +329,29 @@ def _suaviza(p):
     p.setRenderHint(QPainter.RenderHint.Antialiasing if hasattr(QPainter, "RenderHint") else QPainter.Antialiasing)
 
 
+def celula(q, nome):
+    """Retângulo da célula no terreno: letra é a coluna, número é a linha, a partir do canto noroeste."""
+    x0, y0, x1, y1 = q["nucleo"]
+    lx, ly = (x1 - x0) / K.CELULAS, (y1 - y0) / K.CELULAS
+    i, j = ord(nome[0]) - 65, int(nome[1:]) - 1
+    return QgsRectangle(x0 + i * lx, y1 - (j + 1) * ly, x0 + (i + 1) * lx, y1 - j * ly)
+
+
+def _celulas(p, a, b):
+    """Linhas finas e o nome de cada célula, nas duas imagens."""
+    lx, ly = (b.x() - a.x()) / K.CELULAS, (b.y() - a.y()) / K.CELULAS
+    p.setPen(QPen(QColor(255, 255, 255, 95), 1.0))
+    for k in range(1, K.CELULAS):
+        p.drawLine(QPointF(a.x() + k * lx, a.y()), QPointF(a.x() + k * lx, b.y()))
+        p.drawLine(QPointF(a.x(), a.y() + k * ly), QPointF(b.x(), a.y() + k * ly))
+    _fonte(p, 14)
+    for i in range(K.CELULAS):
+        for j in range(K.CELULAS):
+            for cor, d in ((QColor(0, 0, 0, 200), 1), (QColor(255, 255, 255, 220), 0)):
+                p.setPen(QPen(cor, 1))
+                p.drawText(QPointF(a.x() + i * lx + 4 + d, a.y() + j * ly + 15 + d), f"{chr(65 + i)}{j + 1}")
+
+
 def desenha_quadro(q, camada, src, contexto, pasta):
     """Grava NOME_imagem.jpg (só a imagem) e NOME_vetores.jpg (com os vetores). Devolve a fração sem imagem."""
     lado = q["res"] * K.PIXELS
@@ -288,11 +370,16 @@ def desenha_quadro(q, camada, src, contexto, pasta):
         pen.setStyle(tracejado)
         if vetores:
             ordem = ("vegetacao", "area_edificada", "massa_dagua", "drenagem", "arruamento", "via", "ferrovia")
+            for comp, g in sorted(q.get("fundo", ()), key=lambda t: t[0] != "vegetacao"):
+                if g.type() == QgsWkbTypes.PointGeometry:
+                    pt = px(g.centroid().asPoint().x(), g.centroid().asPoint().y())
+                    p.fillRect(QRectF(pt.x() - 2, pt.y() - 2, 4, 4), QColor(K.COR[comp]))
+                else:
+                    p.strokePath(_caminho(g, px), QPen(QColor(K.COR[comp]), 0.9))
             gs = [(d, QgsGeometry.fromWkt(d["wkt"])) for d in q["pedacos"]]
-            gs.sort(key=lambda t: (ordem.index(t[0]["comp"]), t[0]["etiqueta"] != "R1"))
+            gs.sort(key=lambda t: ordem.index(t[0]["comp"]))
             for d, g in gs:
-                malha = d["comp"] == "arruamento"
-                _traco(p, _caminho(g, px), "#ffb000" if malha else K.COR[d["comp"]], 1.0 if malha else 2.0,
+                _traco(p, _caminho(g, px), COR_VAO if d.get("vao") else K.COR[d["comp"]], 2.0,
                        tracejado if d["comp"] in ("vegetacao", "drenagem") else None)
             _fonte(p, 17)
             ocupados = []
@@ -301,7 +388,8 @@ def desenha_quadro(q, camada, src, contexto, pasta):
                     d["comp"]][1] == "linha" else ()
                 pt = _ancora(g, viz, 45 * q["res"])
                 _etiqueta(p, d["etiqueta"], px(pt.x(), pt.y()),
-                          "#ffb000" if d["comp"] == "arruamento" else K.COR[d["comp"]], ocupados, K.PIXELS)
+                          COR_VAO if d.get("vao") else K.COR[d["comp"]], ocupados, K.PIXELS)
+        _celulas(p, a, b)
         p.setPen(pen)
         p.drawRect(QRectF(a, b))
         p.end()
@@ -310,9 +398,10 @@ def desenha_quadro(q, camada, src, contexto, pasta):
     return vazio
 
 
-def desenha_edificacoes(q, camada, src, contexto, pasta, escala):
-    """Um mosaico de recortes, cada um centrado em uma edificação da carta. Marca os recortes sem imagem."""
-    lado = K.LADO_RECORTE_MM * escala / 1000.0
+def desenha_recortes(q, camada, src, contexto, pasta, escala):
+    """Um mosaico de recortes centrados em edificações ou em ruas da carta. Marca os recortes sem imagem."""
+    ruas = q["tipo"] == "ruas"
+    lado = (K.LADO_RECORTE_RUA_MM if ruas else K.LADO_RECORTE_MM) * escala / 1000.0
     cel = K.PIXELS // K.MOSAICO
     img = QImage(K.PIXELS, K.PIXELS, QImage.Format.Format_RGB32 if hasattr(QImage, "Format")
                  else QImage.Format_RGB32)
@@ -321,7 +410,7 @@ def desenha_edificacoes(q, camada, src, contexto, pasta, escala):
     _suaviza(p)
     for k, d in enumerate(q["pedacos"]):
         g = QgsGeometry.fromWkt(d["wkt"])
-        c = g.centroid().asPoint()
+        c = QgsPointXY(*d["centro"]) if ruas else g.centroid().asPoint()
         ext = QgsRectangle(c.x() - lado / 2, c.y() - lado / 2, c.x() + lado / 2, c.y() + lado / 2)
         rec, vazio = renderiza(camada, src, contexto, ext, cel - 6)
         ox, oy = (k % K.MOSAICO) * cel + 3, (k // K.MOSAICO) * cel + 3
@@ -332,18 +421,19 @@ def desenha_edificacoes(q, camada, src, contexto, pasta, escala):
 
         def px(x, y, ox=ox, oy=oy, c=c, esc=esc):
             return QPointF(ox + (x - c.x() + lado / 2) * esc, oy + (c.y() + lado / 2 - y) * esc)
-        if g.type() == QgsWkbTypes.PolygonGeometry:
+        p.save()
+        p.setClipRect(QRectF(ox, oy, cel - 6, cel - 6))
+        if g.type() != QgsWkbTypes.PointGeometry:
             _traco(p, _caminho(g, px), "#ffe600", 1.6)
-        raio = escala / 1000.0 * esc
-        centro = QPointF(ox + (cel - 6) / 2, oy + (cel - 6) / 2)
-        for cor, l in ((QColor(0, 0, 0, 150), 3.0), (QColor("#ffe600"), 1.4)):
-            p.setPen(QPen(cor, l))
-            p.drawEllipse(centro, raio, raio)
+        if not ruas:
+            raio = escala / 1000.0 * esc
+            centro = QPointF(ox + (cel - 6) / 2, oy + (cel - 6) / 2)
+            for cor, l in ((QColor(0, 0, 0, 150), 3.0), (QColor("#ffe600"), 1.4)):
+                p.setPen(QPen(cor, l))
+                p.drawEllipse(centro, raio, raio)
+        p.restore()
         _fonte(p, 17)
         _etiqueta(p, d["etiqueta"], QPointF(ox + 20, oy + 14), "#ffffff", [], K.PIXELS)
     p.end()
     img.save(os.path.join(pasta, q["nome"] + "_recortes.jpg"), "JPG", 88)
 
-
-def ponto_no_terreno(q, x, y):
-    return QgsPointXY(q["x0"] + x * q["res"], q["y1"] - y * q["res"])

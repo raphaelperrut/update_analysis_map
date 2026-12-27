@@ -8,11 +8,12 @@ Python puro, sobre a API do QGIS (PyQGIS), sem pacotes externos. Funciona com Qt
 |---|---|
 | `plugin.py` | entrada do plugin: menu e botão |
 | `dialogo.py` | janela: cartas, imagem, IA e resultado |
+| `api.py` | funções para um agente usar o plugin sem cliques |
 | `motor.py` | sequência de trabalho: prepara a carta, guarda respostas, calcula e recalcula |
 | `leitura.py` | abre GeoPackage, shapefile, pasta ou zip; acha a moldura; recorta e projeta para UTM |
 | `classes.py` | tabelas da EDGV reconhecidas e todos os parâmetros da triagem |
 | `geometria.py` | junta trechos de linha que seguem em frente nos cruzamentos |
-| `quadros.py` | escolhe as feições principais e desenha as imagens |
+| `quadros.py` | escolhe as feições principais, acha os vãos sem cobertura e desenha as imagens |
 | `ia.py` | instruções à IA, formato da resposta e validação |
 | `envio.py` | fila de envio à API, com novas tentativas, e o cofre da chave |
 | `nota.py` | a fórmula; não depende do QGIS nem da IA |
@@ -45,7 +46,7 @@ saída/
 └── nome_da_carta/
     ├── tarefa.json          quadros, etiquetas e totais
     ├── carta_lida.gpkg      feições lidas, em UTM
-    ├── quadros/             Q01_imagem.jpg, Q01_vetores.jpg, E01_recortes.jpg
+    ├── quadros/             Q01_imagem.jpg, Q01_vetores.jpg, S01_recortes.jpg (ruas), E01_recortes.jpg (edificações)
     ├── respostas/           uma resposta da IA por quadro, em JSON
     ├── INSTRUCOES.md        o que o agente lê
     ├── marcas.gpkg          marcas da IA, editáveis
@@ -54,14 +55,14 @@ saída/
 
 ## Testes
 
-Os testes automáticos cobrem a fórmula e não precisam do QGIS:
+Os testes automáticos cobrem a fórmula e a validação das respostas da IA, e não precisam do QGIS:
 
 ```
 cd aderencia_cartas/testes
 python3 -m unittest -v
 ```
 
-São seis: o exemplo da documentação, tudo conferido, parte não vista, conferência parcial, componente vazio e a passagem de componente a conjunto e a carta. A leitura, os quadros e a janela foram testados à mão ([resultados](resultados.md#teste-do-programa)).
+São onze. Entre eles estão o exemplo da documentação e o caso da represa nova que zerava a hidrografia na 0.1.0. A leitura, os quadros e a janela foram testados à mão ([resultados](resultados.md#teste-do-programa)).
 
 ## Gerar o zip
 
