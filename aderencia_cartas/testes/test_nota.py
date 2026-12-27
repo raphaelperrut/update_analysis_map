@@ -1,0 +1,43 @@
+"""python3 -m unittest, na pasta testes. Não precisa do QGIS."""
+import importlib.util
+import os
+import unittest
+
+_s = importlib.util.spec_from_file_location("nota", os.path.join(os.path.dirname(__file__), "..", "nota.py"))
+nota = importlib.util.module_from_spec(_s)
+_s.loader.exec_module(nota)
+
+
+class Nota(unittest.TestCase):
+    def test_exemplo_do_leia_me(self):
+        r = nota.nota_componente(100, [(60, "confere", 100), (20, "mudou_em_parte", 50), (20, "nao_existe", 0)], 40)
+        self.assertAlmostEqual(r["nota"], 70 / 140)
+
+    def test_tudo_confere(self):
+        self.assertEqual(nota.nota_componente(10, [(10, "confere", 100)], 0)["nota"], 1.0)
+
+    def test_nao_visto_fica_fora(self):
+        r = nota.nota_componente(100, [(50, "confere", 100), (50, "nao_da_para_ver", 0)], 50)
+        self.assertAlmostEqual(r["nota"], 0.5)
+
+    def test_parcial_estende_a_proporcao(self):
+        r = nota.nota_componente(100, [(40, "confere", 100), (10, "nao_existe", 0)], 0)
+        self.assertAlmostEqual(r["nota"], 0.8)
+
+    def test_vazio_so_novo_e_nao_avaliavel(self):
+        self.assertIsNone(nota.nota_componente(0, [], 0)["nota"])
+        self.assertEqual(nota.nota_componente(0, [], 5)["nota"], 0.0)
+        self.assertEqual(nota.nota_componente(9, [(9, "nao_da_para_ver", 0)], 0)["situacao"], "não avaliável")
+
+    def test_conjunto_e_a_menor_e_carta_e_a_media(self):
+        c = {"a": nota.nota_componente(1, [(1, "confere", 100)], 0), "b": nota.nota_componente(1, [(1, "confere", 100)], 1),
+             "c": nota.nota_componente(1, [(1, "confere", 100)], 0), "d": nota.nota_componente(0, [], 0)}
+        r = nota.resume_carta(c, {"a": "H", "b": "H", "c": "V", "d": "F"}, 0.9, 0.75)
+        self.assertEqual(r["conjuntos"]["H"]["nota"], 0.5)
+        self.assertEqual(r["conjuntos"]["H"]["parecer"], "atualizar")
+        self.assertEqual(r["conjuntos"]["V"]["parecer"], "em dia")
+        self.assertAlmostEqual(r["nota"], 0.75)
+
+
+if __name__ == "__main__":
+    unittest.main()
