@@ -37,6 +37,10 @@ Folhas com 30% de erros:
 | Área edificada | 0,68 | 0,58 | não há | | 0,70 | 0,66 |
 | Vegetação | 0,65 | 0,68 | 0,69 | 0,68 | 0,69 | 0,66 |
 
+A edificação não está na tabela. Em São João ela não recebeu erros e teve nota alta, o que segura a nota da folha: só com os conjuntos que receberam erros, os 0,74 seriam 0,69.
+
+**A tabela não mede precisão.** Nas folhas certas a IA já tira pontos onde nada foi plantado, e esses alarmes a mais compensam em parte os erros que ela não vê. Uma nota perto da esperada pode ser soma de dois enganos.
+
 Folhas certas, em que o esperado seria perto de 1:
 
 | | Palmas | São João | Luzimangues |
@@ -49,7 +53,7 @@ Folhas certas, em que o esperado seria perto de 1:
 | Edificação | 0,90 | 0,89 | 1,00 |
 | Vegetação | 0,98 | 0,96 | 0,83 |
 
-As cartas certas não chegam a 1 porque a IA também aponta diferenças onde nada foi plantado. Não foi verificado em campo se são falhas da carta, mudanças entre a produção e a imagem, ou erros da IA. Em São João, a edificação não recebeu erros plantados.
+As cartas certas não chegam a 1 porque a IA também aponta diferenças onde nada foi plantado. Não foi verificado em campo se são falhas da carta, mudanças entre a produção e a imagem, ou erros da IA. Em Luzimangues, área edificada e vegetação deram 0,83: **uma carta em dia pode receber amarelo em algum conjunto.**
 
 ## O que mudou em relação à primeira rodada
 
@@ -94,6 +98,7 @@ O relatório completo está em [exemplo/relatorio.html](exemplo/relatorio.html).
 - Vias 0,20, hidrografia 0,91 e edificação 0,46. A área edificada só aparece na imagem e ficou sem nota.
 - Parte dos 1.250 km de estradas novas pode ser caminho de fazenda, e não estrada pública.
 - Na 0.1.0 a carta tinha 0,38 e as vias 0,28. As notas não são comparáveis: mudaram a regra do conjunto só na imagem, a resolução e quem respondeu.
+- **Erro da IA em carta antiga:** no teste da 0.1.0, de 18 pontos de estrada marcados "não existe" e revistos com zoom maior, a estrada estava bem visível em 3 e com traço fraco em outros 4.
 - Nenhuma imagem do Google está neste repositório.
 
 ## Tempo e custo por carta

@@ -9,6 +9,9 @@
 - A vegetação que falta só é avaliada quando a carta fecha o terreno com vegetação, água e área edificada. Se mais de metade da folha não tem cobertura, o relatório avisa.
 - Loteamento ralo que a carta mostra casa a casa não conta como área edificada que falta. Se ele adensou, a nota pode ficar alta demais.
 - Campo ou cultivo com loteamento ralo por cima pode ser marcado como mudança de tipo e baixar a nota de uma carta em dia.
+- Uma carta em dia pode receber amarelo em algum conjunto. Aconteceu com área edificada e vegetação, 0,83 cada, em uma das três folhas de teste.
+- Conjunto pequeno oscila muito. Uma represa de 1 ha na carta e outra igual nova dão hidrografia 0,50, mesmo com todos os rios conferindo.
+- A IA pode dizer que não existe uma estrada que só está pouco visível.
 - Represa seca pode ser marcada como mudança. Olhe a estação do ano da imagem.
 - Se a carta não tem um conjunto, ele não entra na média. O que só aparece na imagem é listado como "só na imagem".
 - Ruas novas só entram se a carta tiver malha de ruas em área edificada para estimar o comprimento.
