@@ -5,19 +5,23 @@ Tudo fica em uma pasta por carta, então dá para interromper e continuar de ond
 Pode ser usado pela janela do plugin ou por um agente, no console do QGIS:
     from aderencia_cartas import motor
 """
+import hashlib
 import json
 import os
 import re
 import shutil
 
 from qgis.core import (QgsCoordinateReferenceSystem, QgsFeature, QgsField, QgsFields, QgsGeometry,
-                       QgsProject, QgsRectangle, QgsVectorFileWriter, QgsVectorLayer, QgsWkbTypes)
+                       QgsProject, QgsRectangle, QgsSpatialIndex, QgsVectorFileWriter, QgsVectorLayer, QgsWkbTypes)
 from qgis.PyQt.QtCore import QVariant
 
 from . import classes as K
 from . import ia, leitura, nota, quadros
 
-VERSAO = "0.1.0"
+VERSAO = "0.2.0"
+
+
+MARCADOR = "criada_pelo_plugin.txt"  # sem ele nem tarefa.json, o plugin não apaga nada na pasta
 
 
 def nome_seguro(n):
@@ -47,16 +51,23 @@ def prepara(caminho, nome, escala, data_vetores, imagem, data_imagem, saida, ava
     """
     pasta = pasta_da_carta(saida, nome)
     arq = os.path.join(pasta, "tarefa.json")
-    assinatura = [os.path.abspath(caminho), _marca_de_tempo(caminho), escala, imagem.source(), VERSAO]
+    # o endereço da imagem pode trazer senha ou chave: só a impressão digital dele vai para o disco
+    fonte = hashlib.sha256(imagem.source().encode("utf-8")).hexdigest()
+    assinatura = [os.path.abspath(caminho), _marca_de_tempo(caminho), escala, fonte, VERSAO]
+    antiga = [*assinatura[:3], imagem.source(), VERSAO]
     if os.path.exists(arq):
         t = _le(arq)
-        if t.get("assinatura") == assinatura:
-            t.update(data_vetores=data_vetores, data_imagem=data_imagem)
+        if t.get("assinatura") in (assinatura, antiga):
+            t.update(assinatura=assinatura, data_vetores=data_vetores, data_imagem=data_imagem)
             _grava(arq, t)
             return t
+    elif os.path.isdir(pasta) and os.listdir(pasta) and not os.path.exists(os.path.join(pasta, MARCADOR)):
+        raise leitura.ErroCarta(f"a pasta {pasta} já existe e não foi criada pelo plugin; escolha outra pasta de saída")
     for sub in ("quadros", "respostas"):
         shutil.rmtree(os.path.join(pasta, sub), ignore_errors=True)
         os.makedirs(os.path.join(pasta, sub))
+    with open(os.path.join(pasta, MARCADOR), "w", encoding="utf-8") as f:
+        f.write("Pasta criada pelo plugin Aderência de Cartas. O plugin pode apagar e refazer o que há nela.\n")
     lista, moldura, avisos, modelo = leitura.camadas(caminho, os.path.join(pasta, "vetores"))
     folha_geo, src, origem, lida = leitura.le_moldura(moldura, lista, escala)
     if lida and lida != escala:
@@ -65,6 +76,8 @@ def prepara(caminho, nome, escala, data_vetores, imagem, data_imagem, saida, ava
     if not fs:
         raise leitura.ErroCarta("nenhuma feição conferível dentro da moldura")
     totais, qs = quadros.monta(fs, folha, escala)
+    if totais["vegetacao"] and not any(q.get("cobertura_fecha") for q in qs):
+        avisos.append("mais da metade da folha não tem cobertura do solo na carta: vegetação que falta não foi avaliada")
     ctx = QgsProject.instance().transformContext()
     pq = os.path.join(pasta, "quadros")
     for i, q in enumerate(qs):
@@ -72,11 +85,12 @@ def prepara(caminho, nome, escala, data_vetores, imagem, data_imagem, saida, ava
             return None
         if q["tipo"] == "quadro":
             q["sem_imagem"] = round(quadros.desenha_quadro(q, imagem, src, ctx, pq), 3)
+            del q["fundo"]
             if q["sem_imagem"] > 0.6:
                 for p in q["pedacos"]:
                     p["sem_imagem"] = True
         else:
-            quadros.desenha_edificacoes(q, imagem, src, ctx, pq, escala)
+            quadros.desenha_recortes(q, imagem, src, ctx, pq, escala)
     if all(q.get("sem_imagem", 0) > 0.6 for q in qs if q["tipo"] == "quadro"):
         raise leitura.ErroCarta("a imagem escolhida não cobre esta carta")
     _grava_lidas(os.path.join(pasta, "carta_lida.gpkg"), fs, src)
@@ -123,7 +137,7 @@ def guarda_resposta(pasta, q, resposta, uso=None):
 
 CAMPOS_MARCA = [("quadro", "s"), ("etiqueta", "s"), ("conjunto", "s"), ("componente", "s"), ("tipo", "s"),
                 ("medida", "d"), ("marca", "s"), ("parte", "i"), ("observacao", "s")]
-CAMPOS_NOVA = [("quadro", "s"), ("conjunto", "s"), ("componente", "s"), ("tipo", "s"), ("medida", "d"),
+CAMPOS_NOVA = [("quadro", "s"), ("etiqueta", "s"), ("conjunto", "s"), ("componente", "s"), ("tipo", "s"), ("medida", "d"),
                ("conta", "i"), ("observacao", "s")]
 
 
@@ -172,100 +186,85 @@ def _grava_lidas(arq, fs, src):
 
 def _lidas(pasta):
     por = {c: [] for c in K.COMPONENTES}
-    malha, tipos_veg = [], set()
+    malha = []
     for s in "lap":
         c = QgsVectorLayer(f"{os.path.join(pasta, 'carta_lida.gpkg')}|layername=lida_{s}", "x", "ogr")
         for f in c.getFeatures():
             por[f["componente"]].append(QgsGeometry(f.geometry()))
             if f["malha"]:
                 malha.append(QgsGeometry(f.geometry()))
-            if f["componente"] == "vegetacao":
-                tipos_veg.add(f["tipo"])
-    return por, malha, tipos_veg
+    return por, malha
 
 
 def _novas(t, respostas, pasta):
-    """Põe no terreno o que a IA apontou como novo e desconta o que já está na carta."""
-    mm = t["escala"] / 1000.0
-    por, malha, tipos_veg = _lidas(pasta)
-    folha = QgsGeometry.fromWkt(t["folha"])
-    antigas = {}
+    """Transforma em medida o que a IA disse que falta em cada célula.
 
-    def antiga(comp):
-        if comp not in antigas:
-            g = quadros.une(por[comp])
-            antigas[comp] = g.buffer(K.FOLGA_MM[comp] * mm, 4) if comp in K.FOLGA_MM and not g.isEmpty() else g
-        return antigas[comp]
-    # km de rua por km² de área edificada, medidos na própria carta
-    urb = quadros.une(por["area_edificada"])
+    Linha: uma travessia, igual ao lado da célula. Área: a parte da célula informada, até o que nela está livre na
+    carta. Ruas: a área vezes os km de rua por km² de área edificada, medidos na própria carta. Edificação: a contagem.
+    """
+    por, malha = _lidas(pasta)
+    folha = QgsGeometry.fromWkt(t["folha"])
+    cheio = {c: quadros.une(por[c]) for c in ("massa_dagua", "area_edificada")}
+    casas = [g.centroid() for g in por["edificacao"]]
+    raio = K.RAIO_CASA_MM * t["escala"] / 1000.0
+    idx = QgsSpatialIndex()
+    for i, g in enumerate(casas):
+        f = QgsFeature(i)
+        f.setGeometry(g.buffer(raio, 2))
+        idx.addFeature(f)
     dens = None
-    if not urb.isEmpty() and malha:
-        m = quadros.une(malha)
-        dens = m.intersection(urb).length() / urb.area()
-    ja = {c: [] for c in K.COMPONENTES}
-    ja_malha, saida, avisos = [], [], []
-    ordem = {"area_edificada": 0, "malha_de_ruas": 1}
-    itens = [(q, v) for q, r in respostas for v in r["novas"]]
-    itens.sort(key=lambda x: ordem.get(x[1]["conjunto"], 2))
-    for q, v in itens:
-        c = v["conjunto"]
-        comp = "arruamento" if c == "malha_de_ruas" else c
-        pts = [quadros.ponto_no_terreno(q, x, y) for x, y in v["pontos"]]
-        recorte = QgsGeometry.fromRect(_ret(q["nucleo"])).intersection(folha)
-        info = {"quadro": q["nome"], "conjunto": K.COMPONENTES[comp][0], "componente": comp, "tipo": c,
-                "observacao": v["observacao"], "conta": 1}
-        if c == "edificacao":
-            for p in pts:
-                g = QgsGeometry.fromPointXY(p)
-                dentro = any(u.contains(g) for u in [antiga("area_edificada")] + ja["area_edificada"]
-                             if not u.isEmpty())
-                if recorte.contains(g) and not dentro and not antiga(comp).contains(g) and not any(
-                        g.distance(o) < K.FOLGA_MM[comp] * mm for o in ja[comp]):
-                    ja[comp].append(g)
-                    saida.append((g, dict(info, medida=1.0)))
-            continue
-        if ia.TIPOS_NOVOS[c][0] == "linha":
-            g = QgsGeometry.fromPolylineXY(pts).intersection(recorte)
-            for o in [antiga(comp)] + [x.buffer(K.FOLGA_MM[comp] * mm, 4) for x in ja[comp]]:
-                if not o.isEmpty():
-                    g = g.difference(o)
-            g = quadros._limpa(g, 1)
-            if g.isEmpty() or g.length() / mm < K.MIN_NOVA_MM[comp]:
+    if not cheio["area_edificada"].isEmpty() and malha:
+        dens = quadros.une(malha).intersection(cheio["area_edificada"]).length() / cheio["area_edificada"].area()
+    # vão em que a IA viu água: a falta é de massa d'água, não de vegetação
+    agua = [QgsGeometry.fromWkt(p["wkt"]) for q, r in respostas for p in q["pedacos"]
+            if p.get("vao") and r["feicoes"].get(p["etiqueta"], {}).get("marca") == "mudou_de_tipo"]
+    if agua:
+        cheio["massa_dagua"] = quadros.une([cheio["massa_dagua"]] * (not cheio["massa_dagua"].isEmpty()) + agua)
+    saida, avisos = [], []
+    for q, r in respostas:
+        for v in r["faltas"]:
+            c = v["conjunto"]
+            comp = "arruamento" if c == "malha_de_ruas" else c
+            ret = quadros.celula(q, v["celula"])
+            g = QgsGeometry.fromRect(ret).intersection(folha)
+            if g.isEmpty():
                 continue
-            ja[comp].append(g)
-            saida.append((g, dict(info, medida=g.length())))
-            continue
-        g = QgsGeometry.fromPolygonXY([pts + [pts[0]]])
-        if not g.isGeosValid():
-            g = g.makeValid()
-        g = quadros._limpa(g, 2).intersection(recorte)
-        if c == "malha_de_ruas":
-            perto = [m.buffer(2 * mm, 4) for m in malha if m.boundingBox().intersects(g.boundingBox())]
-            tirar = perto + ja_malha
-        else:
-            tirar = [antiga(comp)] + ja[comp]
-        for o in tirar:
-            if not o.isEmpty() and not g.isEmpty():
-                g = g.difference(o)
-        g = quadros._limpa(g, 2)
-        minimo = K.MIN_NOVA_MM["area_edificada" if c == "malha_de_ruas" else comp]
-        if g.isEmpty() or g.area() / mm**2 < minimo:
-            continue
-        if c == "malha_de_ruas":
-            ja_malha.append(g)
-            if dens is None:
-                avisos.append("há ruas novas, mas a carta não tem malha em área edificada para estimar o "
-                              "comprimento delas; ficaram fora da nota")
-                saida.append((g, dict(info, medida=0.0, conta=0)))
+            info = {"quadro": q["nome"], "etiqueta": v["celula"], "conjunto": K.COMPONENTES[comp][0], "componente": comp,
+                    "tipo": c, "observacao": v["observacao"], "conta": 1}
+            if c in ia.POR_FRACAO:
+                area = g.area() * v["quanto"] / 100.0
+                if c in cheio and not cheio[c].isEmpty():
+                    area = min(area, g.difference(cheio[c]).area())
+                if c == "area_edificada" and casas:
+                    # loteamento ralo que a carta já mostra casa a casa não é falta
+                    perto = [casas[k].buffer(raio, 6) for k in idx.intersects(ret)]
+                    ja = quadros.une(perto).intersection(g) if perto else QgsGeometry()
+                    if not ja.isEmpty():
+                        ja = ja.difference(cheio[c]) if not cheio[c].isEmpty() else ja
+                        area = max(0.0, area - ja.area())
+                if c == "malha_de_ruas":
+                    if dens is None:
+                        avisos.append("há ruas novas, mas a carta não tem malha em área edificada para estimar o "
+                                      "comprimento delas; ficaram fora da nota")
+                        info["conta"], area = 0, 0.0
+                    else:
+                        area *= dens
+                info["medida"] = area
+            elif c == "edificacao":
+                info["medida"] = float(v["quanto"])
             else:
-                saida.append((g, dict(info, medida=g.area() * dens)))
-            continue
-        ja[comp].append(g)
-        if c == "vegetacao":
-            info["tipo"] = v["tipo_vegetacao"]
-            if v["tipo_vegetacao"] not in tipos_veg:
-                info["conta"] = 0  # a carta não mapeia esse tipo em lugar nenhum: não é falta dela
-        saida.append((g, dict(info, medida=g.area())))
+                info["medida"] = (ret.width() + ret.height()) / 2
+            if info["medida"] > 0 or not info["conta"]:
+                saida.append((g, info))
+        for p in q["pedacos"]:
+            m = r["feicoes"].get(p["etiqueta"]) if p.get("vao") else None
+            f = nota.fracao(m["marca"], m["parte"]) if m else None
+            if f is not None and f < 1:
+                comp = "massa_dagua" if m["marca"] == "mudou_de_tipo" else "vegetacao"
+                saida.append((QgsGeometry.fromWkt(p["wkt"]), {
+                    "quadro": q["nome"], "etiqueta": p["etiqueta"], "conjunto": K.COMPONENTES[comp][0],
+                    "componente": comp, "tipo": "vão sem cobertura", "medida": p["medida"] * (1 - f), "conta": 1,
+                    "observacao": m["observacao"]}))
     return saida, sorted(set(avisos))
 
 
@@ -296,6 +295,8 @@ def calcula(pasta, limites=(K.LIMITE_NAO_ATUALIZAR, K.LIMITE_ATUALIZAR)):
             if q["tipo"] == "quadro" and (r["dx"] or r["dy"]):
                 desloc.append((r["dx"] * q["res"], -r["dy"] * q["res"], q["nome"]))
         for p in q["pedacos"]:
+            if p.get("vao"):
+                continue
             if p.get("sem_imagem"):
                 m = {"marca": "nao_da_para_ver", "parte": 0, "observacao": "sem imagem"}
             elif r and p["etiqueta"] in r["feicoes"]:
@@ -345,6 +346,12 @@ def _fecha(pasta, t, marcas, novas, avisos, faltam, desloc, uso, limites, revisa
             t["totais"][c], [(m["medida"], m["marca"], m["parte"]) for m in marcas if m["componente"] == c],
             sum(n["medida"] for n in novas if n["componente"] == c and n["conta"]))
     r = nota.resume_carta(comps, {c: v[0] for c, v in K.COMPONENTES.items()}, *limites)
+    r["surgiu"] = nota.surgiu(comps, t["escala"], {c: v[1] for c, v in K.COMPONENTES.items()}, K.SURGIU_GRANDE)
+    r["falta_conjunto"] = any(x["grande"] for x in r["surgiu"])
+    res = max((q["res"] for q in t["quadros"] if q["tipo"] == "quadro"), default=0.0)
+    if res > K.RESOLUCAO_BOA:
+        avisos = avisos + [f"cada pixel enviado à IA vale {res:.0f} m: estradas estreitas podem não aparecer e baixar a "
+                           "nota de vias"]
     n_quadros = sum(precisa_de_ia(q) and q["tipo"] == "quadro" for q in t["quadros"])
     if len(desloc) >= max(3, n_quadros / 2):
         mx, my = sorted(d[0] for d in desloc)[len(desloc) // 2], sorted(d[1] for d in desloc)[len(desloc) // 2]
@@ -353,7 +360,7 @@ def _fecha(pasta, t, marcas, novas, avisos, faltam, desloc, uso, limites, revisa
                                "à imagem; confira o sistema de coordenadas antes de usar a nota"]
     r.update({k: t[k] for k in ("nome", "escala", "modelagem", "data_vetores", "data_imagem", "imagem", "moldura")})
     r.update(componentes=comps, avisos=list(dict.fromkeys(avisos)), faltam=faltam, deslocamentos=desloc, uso=uso,
-             limites=list(limites), revisado=revisado, versao=VERSAO, pasta=pasta,
+             limites=list(limites), revisado=revisado, versao=VERSAO, pasta=pasta, res=res,
              observacoes=_principais_observacoes(marcas, novas))
     _grava(os.path.join(pasta, "resultado.json"), r)
     return r
@@ -370,5 +377,5 @@ def _principais_observacoes(marcas, novas, maximo=6):
     for n in novas:
         if n["conta"]:
             d.setdefault(n["componente"], []).append(
-                (n["medida"], n["quadro"], "", "novo na imagem", n["tipo"], n["observacao"] or ""))
+                (n["medida"], n["quadro"], n["etiqueta"] or "", "novo na imagem", n["tipo"], n["observacao"] or ""))
     return {c: [list(x) for x in sorted(v, key=lambda x: -x[0])[:maximo]] for c, v in d.items()}

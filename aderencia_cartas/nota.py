@@ -17,6 +17,7 @@ na carta ou na imagem. É o índice de Jaccard, a mesma interseção sobre uniã
 1 = carta em dia; 0 = nada mais coincide.
 """
 FRACAO = {"confere": 1.0, "mudou_de_tipo": 0.0, "nao_existe": 0.0}
+ORDEM = ["não há", "não avaliável", "só na imagem", "avaliado"]
 MARCAS = ("confere", "mudou_em_parte", "mudou_de_tipo", "nao_existe", "nao_da_para_ver")
 
 
@@ -40,10 +41,10 @@ def nota_componente(total, conferidas, novo):
             v += tam
             c += tam * f
     r = {"T": total, "V": v, "X": x, "C": c, "N": novo, "p": None, "nota": None, "situacao": "",
-         "conferido": (v + x) / total if total else 0.0}
+         "conferido": min(1.0, (v + x) / total) if total else 0.0}
     if total <= 0:
+        # sem nada na carta para comparar não há aderência a medir: avisa o que surgiu e não dá nota
         r["situacao"] = "só na imagem" if novo > 0 else "não há"
-        r["nota"] = 0.0 if novo > 0 else None
         return r
     if v <= 0:
         r["situacao"] = "não avaliável"
@@ -57,6 +58,7 @@ def nota_componente(total, conferidas, novo):
 def parecer(nota, nao_atualizar, atualizar):
     if nota is None:
         return "não avaliável"
+    nota = float(f"{nota:.2f}")  # o parecer segue o número que aparece na tela
     if nota >= nao_atualizar:
         return "em dia"
     if nota < atualizar:
@@ -64,21 +66,39 @@ def parecer(nota, nao_atualizar, atualizar):
     return "olhar com calma"
 
 
+def surgiu(componentes, escala, formas, grande):
+    """O que a imagem mostra e a carta não tem: [{componente, medida, grande}], do que mais pesa para o que menos pesa.
+
+    formas: {componente: linha, area ou ponto}. grande: {componente: tamanho em mm, mm² ou quantidade}.
+    """
+    mm = escala / 1000.0
+    lista = []
+    for c, r in componentes.items():
+        if r["situacao"] == "só na imagem":
+            vezes = r["N"] / {"linha": mm, "area": mm * mm}.get(formas[c], 1.0) / grande[c]
+            lista.append((vezes, {"componente": c, "medida": r["N"], "grande": vezes >= 1}))
+    return [x for _, x in sorted(lista, key=lambda t: -t[0])]
+
+
 def resume_carta(componentes, conjuntos_de, nao_atualizar, atualizar):
     """componentes: {componente: resultado}. conjuntos_de: {componente: conjunto}.
 
     A nota do conjunto é a menor entre as dos seus componentes (vias: estradas e ruas; hidrografia:
     drenagem e massa d'água).
+    Componente que a carta não tem e a imagem mostra fica sem nota, em so_na_imagem.
     A nota da carta é a média simples das notas dos conjuntos avaliados.
     """
     conj = {}
     for comp, r in componentes.items():
-        c = conj.setdefault(conjuntos_de[comp], {"nota": None, "componente": None, "situacao": r["situacao"]})
+        c = conj.setdefault(conjuntos_de[comp], {"nota": None, "componente": None, "situacao": r["situacao"],
+                                               "so_na_imagem": []})
+        if r["situacao"] == "só na imagem":
+            c["so_na_imagem"].append(comp)
         if r["nota"] is not None and (c["nota"] is None or r["nota"] < c["nota"]):
             c.update(nota=r["nota"], componente=comp, situacao=r["situacao"])
-        elif c["nota"] is None and r["situacao"] == "não avaliável":
-            c["situacao"] = "não avaliável"
+        elif c["nota"] is None and ORDEM.index(r["situacao"]) > ORDEM.index(c["situacao"]):
+            c["situacao"] = r["situacao"]
     for c in conj.values():
-        c["parecer"] = parecer(c["nota"], nao_atualizar, atualizar) if c["situacao"] != "não há" else "não há"
+        c["parecer"] = c["situacao"] if c["nota"] is None else parecer(c["nota"], nao_atualizar, atualizar)
     notas = [c["nota"] for c in conj.values() if c["nota"] is not None]
     return {"conjuntos": conj, "nota": sum(notas) / len(notas) if notas else None}

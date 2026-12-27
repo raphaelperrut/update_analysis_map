@@ -4,19 +4,30 @@ A IA não dá nota. Ela responde perguntas fechadas sobre cada feição, e o plu
 
 ## O que a IA responde
 
-Cada folha é dividida em quadros de cerca de 145 mm de lado na escala da carta, o que dá 4 × 4 em uma folha padrão. De cada quadro a IA recebe duas imagens do mesmo lugar: uma limpa e outra com os vetores e uma etiqueta em cada feição. Para cada etiqueta ela escolhe:
+Cada folha é dividida em quadros: 4 × 4 até 1:50.000 e 8 × 8 em 1:100.000. De cada quadro a IA recebe duas imagens do mesmo lugar: uma limpa e outra com os vetores. As feições principais levam etiqueta; o resto da carta aparece fino, para ela saber o que já está lá.
 
-| Marca | Significado | Quanto confere |
-|---|---|---|
-| `confere` | existe, no mesmo lugar e com o mesmo tipo | 100% |
-| `mudou_em_parte` | só uma parte ainda confere | 25, 50 ou 75% |
-| `mudou_de_tipo` | virou outra coisa, como floresta que virou campo | 0% |
-| `nao_existe` | não há nada correspondente no lugar | 0% |
-| `nao_da_para_ver` | nuvem, sombra, mata ou resolução insuficiente | fica fora da conta |
+| Pergunta | Opções |
+|---|---|
+| Cada feição com etiqueta ainda bate com a imagem? | confere, mudou em parte, mudou de tipo, não existe, não dá para ver |
+| Recortes ampliados ao longo das ruas: as linhas caem nas ruas? | as mesmas, menos mudou de tipo |
+| Recortes ampliados das edificações: há construção no lugar? | confere, não existe, não dá para ver |
+| Vãos, pedaços da folha sem nenhuma cobertura na carta, achados pelo plugin: o que há ali? | nada a representar, vegetação ou cultivo, água, ou só uma parte |
+| Faltas: em qual das 36 células do quadro (A1 a F6) há algo que a carta não tem? | estrada, ferrovia, drenagem, ruas, água, área edificada, edificação |
 
-Ela também contorna o que é novo na imagem e falta na carta. O plugin leva esses contornos para o terreno e desconta o que já está na carta, com uma folga de 2 mm (4 mm na drenagem). As edificações são vistas em recortes próprios, 16 por imagem.
+**Ela não desenha, não dá coordenadas e não extrai nada.** Quanto vale cada marca:
 
-As instruções completas dadas à IA estão em [`ia.py`](../aderencia_cartas/ia.py).
+| Marca | Quanto confere |
+|---|---|
+| confere | 100% |
+| mudou em parte | 25, 50 ou 75% |
+| mudou de tipo, não existe | 0% |
+| não dá para ver | fica fora da conta |
+
+![Recortes ampliados de rua da folha MI 1644-1, com as ruas da carta em amarelo](figuras/S01_recortes.jpg)
+
+*Recortes de rua que a IA confere.*
+
+As instruções completas estão em [`ia.py`](../aderencia_cartas/ia.py).
 
 ## A fórmula
 
@@ -40,7 +51,33 @@ Quando tudo foi conferido e visto, vira **nota = C / (T + N)**: o que coincide d
 
 É a mesma ideia do índice de Jaccard, a interseção sobre a união (IoU), e da medida *quality* usada para avaliar extração de estradas, TP / (TP + FP + FN).
 
-Quando a carta não tem nenhuma feição principal de um componente (T = 0) e a imagem mostra uma nova, a versão 0.1.0 dá nota 0. Isso é um [problema conhecido](limites.md#problemas-graves-da-010).
+Quando a carta não tem nenhuma feição principal de um componente (T = 0) e a imagem mostra uma nova, não há aderência a medir: o componente sai como "só na imagem", sem nota, e fica fora da média. O relatório lista o que surgiu.
+
+## Quando falta um conjunto inteiro
+
+A nota não mede essa falta. Para uma cidade nova não passar despercebida, a carta ganha o sinal ▲ e sobe para o primeiro grupo do ranking, seja qual for a nota, quando o que surgiu tem pelo menos:
+
+| O que surgiu | Tamanho na escala da carta | Em 1:50.000 | Em 1:100.000 |
+|---|---|---|---|
+| Estrada, ferrovia, drenagem | 100 mm | 5 km | 10 km |
+| Massa d'água | 160 mm² | 40 ha | 160 ha |
+| Área edificada | 250 mm² | 62 ha | 250 ha |
+| Edificação | 10 construções | 10 | 10 |
+
+Esses tamanhos também são provisórios.
+
+## Como a falta vira tamanho (N)
+
+| Falta | Quanto soma em N |
+|---|---|
+| Estrada, ferrovia, drenagem | o lado da célula, uma vez por célula |
+| Água, área edificada | a parte da célula informada (10, 25, 50, 75 ou 100%), menos o que a carta já tem ali |
+| Área edificada onde a carta já mostra as casas uma a uma | desconta 2 mm em volta de cada edificação da carta |
+| Ruas | a parte da célula vezes os metros de rua por m² de área edificada, medidos na própria carta |
+| Edificação | o número de construções |
+| Vegetação (vãos) | a área do vão que não confere |
+
+É uma medida grossa, própria para triagem. A célula tem perto de 580 m em 1:25.000 e de 1,2 km em 1:50.000.
 
 ## Do componente à carta
 
@@ -56,20 +93,18 @@ A nota da carta é a média simples das notas dos conjuntos avaliados. A idade d
 
 Tamanhos em milímetros na escala da carta (1 mm = 25 m em 1:25.000, 50 m em 1:50.000 e 100 m em 1:100.000):
 
-| Feição | Entra se tiver pelo menos | Máximo por quadro |
+| Feição | Entra se tiver pelo menos | Máximo |
 |---|---|---|
-| Estradas (trecho contínuo) | 40 mm | 10 |
-| Ruas (todas juntas no quadro) | 40 mm somados | 1 |
-| Ferrovia | 10 mm | 4 |
-| Drenagem | 80 mm, ou 10 mm se tiver nome | 8 |
-| Massa d'água | 16 mm² | 6 |
-| Área edificada | 25 mm² | 6 |
-| Vegetação | 40 mm² | 10 |
-| Edificação | todas as que ficam fora de área edificada; dentro, só as que não são genéricas | até 96 por carta |
+| Estradas (trecho contínuo) | 40 mm | 10 por quadro |
+| Ruas | 40 mm somados na folha | 48 recortes de 10 mm por carta |
+| Ferrovia | 10 mm | 4 por quadro |
+| Drenagem | 80 mm, ou 10 mm se tiver nome | 8 por quadro |
+| Massa d'água | 16 mm² | 6 por quadro |
+| Área edificada | 25 mm² | 6 por quadro |
+| Vegetação | 40 mm² | 10 por quadro, mais até 10 vãos |
+| Edificação | todas as que ficam fora de área edificada; dentro, só as que não são genéricas | 96 por carta |
 
-Quando há mais feições que o máximo, valem as maiores do quadro, e a proporção que confere é estendida ao resto. Edificações acima de 96 são escolhidas por espaçamento regular no terreno, ou seja, a nota delas vem de uma **amostra**. A coluna "Conferido" do relatório diz quanto foi olhado.
-
-Para contar como **nova**, a feição precisa de 10 mm (estrada, ferrovia, drenagem), 16 mm² (massa d'água) ou 25 mm² (área edificada, vegetação). O comprimento das ruas novas é estimado pela densidade de ruas da própria carta.
+Quando há mais feições que o máximo, valem as maiores do quadro, e a proporção que confere é estendida ao resto. **Ruas e edificações são conferidas por amostra**, a distâncias iguais. A coluna "Conferido" do relatório diz quanto foi olhado.
 
 Esses valores ficam em [`classes.py`](../aderencia_cartas/classes.py).
 
@@ -80,10 +115,10 @@ Cada imagem de quadro tem 1.512 pixels de lado, seja qual for a resolução da i
 | Escala | Metros por pixel, cerca de |
 |---|---|
 | 1:25.000 | 2,6 |
-| 1:50.000 | 5,1 |
-| 1:100.000 | 10,2 |
+| 1:50.000 | 5,2 |
+| 1:100.000 | 5,2 |
 
-Uma imagem original mais fina que isso não melhora a resposta na 0.1.0. Uma mais grossa piora.
+Em 1:250.000 a resolução é pior. O relatório informa o valor de cada carta e avisa quando passa de 6 m. Os recortes de rua e de edificação são bem mais ampliados.
 
 ## Referências
 

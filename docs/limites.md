@@ -1,32 +1,25 @@
 # Limites conhecidos
 
-## Problemas graves da 0.1.0
-
-Achados em revisão no dia da entrega. A correção está em andamento.
-
-### 1. Uma feição nova pequena pode zerar um conjunto
-
-Se a carta não tem nenhuma feição principal de um componente e a imagem mostra uma, a nota do componente é 0. Como vias e hidrografia ficam com a menor nota entre seus componentes, o conjunto inteiro vai a 0.
-
-Exemplo: 300 km de drenagem conferindo, mais uma represa nova de 1 ha, dão **hidrografia 0,00, "atualizar"**. Com os outros quatro conjuntos em 1,00, a nota da carta cai de 1,00 para 0,80.
-
-**Até a correção:** quando um conjunto der 0, abra o relatório e veja se a coluna "Na carta (T)" está em zero.
-
-### 2. Em 1:100.000 a IA vê pouca resolução
-
-Cada quadro tem 1.512 pixels de lado, o que dá cerca de 10,2 m por pixel em 1:100.000. Uma estrada de terra de 5 m ocupa meio pixel, e a IA pode dizer que ela não existe quando só não dá para vê-la.
-
-**Até a correção:** não confie na nota de vias em 1:100.000 sem rever as marcas "não existe" no mapa.
-
 ## Limites do método
 
-- Estrada que falta na carta é pouco percebida, o que tende a deixar a nota de vias alta demais. Veja os [resultados](resultados.md#a-ia-percebe-erros).
-- Estradas e caminhos sob mata ficam "não dá para ver" e saem da conta. Se faltarem na carta, a IA não tem como notar.
-- Se a carta não tem um conjunto, por exemplo vegetação, ele em geral não é avaliado e não entra na média.
-- Área edificada menor que 25 mm² não conta como existente.
-- Ruas novas só entram se a carta tiver malha de ruas para estimar o comprimento.
+- **Drenagem que falta na carta passa despercebida.** No teste, nenhum dos 8 cursos apagados foi apontado.
+- **Rua que falta dentro do bairro é vista só em parte.** Nos dois casos, a nota tende a ficar alta demais.
+- O que está sob mata não aparece: fica "não dá para ver" e sai da conta.
+- Cartas certas não chegam a 1: a IA também aponta diferenças onde nada foi plantado. Nos testes elas ficaram entre 0,92 e 0,98.
+- A vegetação que falta só é avaliada quando a carta fecha o terreno com vegetação, água e área edificada. Se mais de metade da folha não tem cobertura, o relatório avisa.
+- Loteamento ralo que a carta mostra casa a casa não conta como área edificada que falta. Se ele adensou, a nota pode ficar alta demais.
+- Campo ou cultivo com loteamento ralo por cima pode ser marcado como mudança de tipo e baixar a nota de uma carta em dia.
+- Uma carta em dia pode receber amarelo em algum conjunto. Aconteceu com área edificada e vegetação, 0,83 cada, em uma das três folhas de teste.
+- Conjunto pequeno oscila muito. Uma represa de 1 ha na carta e outra igual nova dão hidrografia 0,50, mesmo com todos os rios conferindo.
+- A IA pode dizer que não existe uma estrada que só está pouco visível.
+- Faixa larga em curva suave pode ser tomada por ferrovia. Confira antes de concluir.
+- A nota depende das perguntas feitas à IA: só compare cartas avaliadas com a mesma versão do plugin.
+- Represa seca pode ser marcada como mudança. Olhe a estação do ano da imagem.
+- Se a carta não tem um conjunto, ele não entra na média. **A nota não mede essa falta**: olhe o sinal ▲ e a coluna "o que fazer".
+- Ruas novas só entram se a carta tiver malha de ruas em área edificada para estimar o comprimento.
 - A nota depende da imagem: resolução baixa ou imagem velha pioram a resposta.
 - Os limites 0,75 e 0,90 são provisórios, sem calibração.
+- Não foi medido quanto a nota varia quando a mesma carta é avaliada duas vezes.
 - A nota não é convertida em anos até a próxima atualização.
 
 ## Ainda não testado
@@ -35,4 +28,6 @@ Cada quadro tem 1.512 pixels de lado, o que dá cerca de 10,2 m por pixel em 1:1
 - API da Anthropic de verdade (só um servidor que a imita)
 - WMS real
 - Zip EDGV 3.0 Topo saído da produção
-- Nota de uma carta 1:25.000 (com ela só foi testada a janela, com respostas simuladas)
+- Agente ligado ao QGIS por MCP, do começo ao fim
+- Cartas de outras regiões, produções e imagens
+- Carta antiga com gabarito: a única avaliada, de 1978, não tem nota certa conhecida

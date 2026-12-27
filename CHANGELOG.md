@@ -1,5 +1,42 @@
 # Histórico de versões
 
+> **Não use as versões 0.1.0, 0.2.0 e 0.3.0 com dados reais.** Elas podem apagar pastas suas chamadas `vetores`, `quadros` ou `respostas`, se a pasta de saída for a pasta das cartas, e podem gravar em texto claro, no `tarefa.json`, a senha de um WMS. Se já usou um WMS com senha, apague os `tarefa.json` antes de compartilhar a saída.
+
+## 0.3.1 (27/12/2026)
+
+Primeira versão publicada aqui depois da 0.1.0.
+
+**Segurança**
+
+- O plugin não apaga mais nada em pasta que não criou. Se a pasta já existe e não é dele, para e pede outra.
+- O endereço da imagem, que pode ter senha, não vai mais para o disco.
+- Texto livre da carta não entra mais na pergunta feita à IA.
+- GeoPackage falso, zip grande demais e fórmula na planilha são barrados.
+- A chamada à API não segue redirecionamento.
+
+**Ranking**
+
+- Quando falta na carta um conjunto inteiro que ocupa bastante espaço na imagem, como uma cidade nova, ela ganha o sinal ▲ e sobe para o primeiro grupo do ranking. A nota não muda. Na 0.2.0 esse caso passava despercebido.
+- A ordem é por grupo: a atualizar, olhar com calma, em dia.
+
+As perguntas à IA e o cálculo das notas são os da 0.2.0.
+
+## 0.3.0 (27/12/2026, não publicada)
+
+- Aba **Mapa do Brasil**: notas por folha em quatro escalas, com importação e exportação de GeoJSON e exportação de uma página interativa.
+
+## 0.2.0 (27/12/2026, não publicada)
+
+- **A IA não contorna mais nada.** Para o que falta na carta, ela diz a célula do quadro e uma opção fechada, e o plugin calcula o tamanho.
+- **Conjunto que só aparece na imagem** fica sem nota, como "só na imagem", e fora da média. Corrige o primeiro problema grave da 0.1.0.
+- **Quadros menores em 1:100.000 e 1:250.000**, para estradas estreitas aparecerem. Trata o segundo problema grave: em 1:100.000 são 8 × 8 quadros, com cerca de 5 m por pixel em vez de 10. O relatório informa a resolução e avisa quando ela é baixa.
+- **Ruas** conferidas em recortes ampliados ao longo da malha. Antes era uma pergunta só para todas as ruas do quadro.
+- **Vegetação apagada:** o plugin acha os pedaços da folha sem cobertura e pergunta o que há ali.
+- **Carta inteira no desenho:** as feições menores aparecem finas e sem etiqueta.
+- **Loteamento ralo** que a carta mostra casa a casa não conta mais como área edificada que falta.
+- **Uso sem cliques:** módulo `aderencia_cartas.api` e o agente em `agente/avaliador-de-cartas/`.
+- As respostas gravadas com versões anteriores não servem nesta. Os quadros são refeitos.
+
 ## 0.1.0 (27/12/2026)
 
 Primeira versão, experimental.
@@ -10,7 +47,7 @@ Primeira versão, experimental.
 - Calcula a nota por conjunto de feições e por carta, e gera `relatorio.html` e `ranking.csv`.
 - Permite corrigir as marcas da IA no mapa e recalcular.
 
-Problemas graves conhecidos, em [docs/limites.md](docs/limites.md#problemas-graves-da-010):
+Problemas graves, tratados na 0.2.0:
 
 - uma feição nova pequena pode levar um conjunto inteiro a nota 0;
-- em 1:100.000 a IA vê a imagem com cerca de 10 m por pixel, pouco para estrada de terra.
+- em 1:100.000 a IA vê a imagem com cerca de 10 m por pixel, pouco para estrada de terra. De 18 pontos marcados "não existe" no teste e revistos com zoom maior, a estrada estava bem visível em 3 e com traço fraco em outros 4.

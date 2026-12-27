@@ -40,6 +40,9 @@ def _arquivos(raiz):
     return sorted(os.path.join(d, f) for d, _, fs in os.walk(raiz) for f in fs if f.lower().endswith(EXTENSOES))
 
 
+MAX_ARQUIVOS_ZIP, MAX_BYTES_ZIP = 5000, 4 * 1024**3
+
+
 def _abre_zip(caminho, destino):
     """Extrai só o que interessa. zipfile já descarta caminhos que saem da pasta."""
     shutil.rmtree(destino, ignore_errors=True)
@@ -47,9 +50,11 @@ def _abre_zip(caminho, destino):
     querer = (".gpkg", ".shp", ".shx", ".dbf", ".prj", ".cpg")
     try:
         with zipfile.ZipFile(caminho) as z:
-            for i in z.infolist():
-                if i.filename.lower().endswith(querer):
-                    z.extract(i, destino)
+            itens = [i for i in z.infolist() if i.filename.lower().endswith(querer)]
+            if len(itens) > MAX_ARQUIVOS_ZIP or sum(i.file_size for i in itens) > MAX_BYTES_ZIP:
+                raise ErroCarta("o zip é grande demais para uma carta; descompacte e use a pasta")
+            for i in itens:
+                z.extract(i, destino)
     except zipfile.BadZipFile as e:
         raise ErroCarta("o arquivo zip está danificado") from e
 
@@ -68,6 +73,9 @@ def camadas(caminho, pasta_temporaria):
     lista, moldura, avisos, todas = [], None, [], []
     for arq in arquivos:
         if arq.lower().endswith(".gpkg"):
+            with open(arq, "rb") as f:
+                if f.read(15) != b"SQLite format 3":
+                    raise ErroCarta(f"{os.path.basename(arq)} não é um GeoPackage")
             subs = QgsProviderRegistry.instance().providerMetadata("ogr").querySublayers(arq)
             fontes = sorted({s.name() for s in subs})
             fontes = [(n, f"{arq}|layername={n}") for n in fontes]
@@ -81,11 +89,11 @@ def camadas(caminho, pasta_temporaria):
                 continue
             c = QgsVectorLayer(uri, nome, "ogr")
             if not c.isValid():
-                avisos.append(f"camada {nome} não abriu")
+                avisos.append(f"camada {tab} não abriu")
                 continue
             if not c.crs().isValid():
                 c.setCrs(SIRGAS)
-                avisos.append(f"camada {nome} sem sistema de coordenadas; foi suposto SIRGAS 2000 geográfico")
+                avisos.append(f"camada {tab} sem sistema de coordenadas; foi suposto SIRGAS 2000 geográfico")
             if e_moldura:
                 if c.featureCount():
                     moldura = c
