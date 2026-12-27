@@ -221,3 +221,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Cartas, imagens e saídas do plugin: não versionar
+*.gpkg
+*.shp
+*.shx
+*.dbf
+*.tif
+*.tiff
+*.zip
