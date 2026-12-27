@@ -5,6 +5,7 @@ Tudo fica em uma pasta por carta, então dá para interromper e continuar de ond
 Pode ser usado pela janela do plugin ou por um agente, no console do QGIS:
     from aderencia_cartas import motor
 """
+import hashlib
 import json
 import os
 import re
@@ -18,6 +19,9 @@ from . import classes as K
 from . import ia, leitura, nota, quadros
 
 VERSAO = "0.2.0"
+
+
+MARCADOR = "criada_pelo_plugin.txt"  # sem ele nem tarefa.json, o plugin não apaga nada na pasta
 
 
 def nome_seguro(n):
@@ -47,16 +51,23 @@ def prepara(caminho, nome, escala, data_vetores, imagem, data_imagem, saida, ava
     """
     pasta = pasta_da_carta(saida, nome)
     arq = os.path.join(pasta, "tarefa.json")
-    assinatura = [os.path.abspath(caminho), _marca_de_tempo(caminho), escala, imagem.source(), VERSAO]
+    # o endereço da imagem pode trazer senha ou chave: só a impressão digital dele vai para o disco
+    fonte = hashlib.sha256(imagem.source().encode("utf-8")).hexdigest()
+    assinatura = [os.path.abspath(caminho), _marca_de_tempo(caminho), escala, fonte, VERSAO]
+    antiga = [*assinatura[:3], imagem.source(), VERSAO]
     if os.path.exists(arq):
         t = _le(arq)
-        if t.get("assinatura") == assinatura:
-            t.update(data_vetores=data_vetores, data_imagem=data_imagem)
+        if t.get("assinatura") in (assinatura, antiga):
+            t.update(assinatura=assinatura, data_vetores=data_vetores, data_imagem=data_imagem)
             _grava(arq, t)
             return t
+    elif os.path.isdir(pasta) and os.listdir(pasta) and not os.path.exists(os.path.join(pasta, MARCADOR)):
+        raise leitura.ErroCarta(f"a pasta {pasta} já existe e não foi criada pelo plugin; escolha outra pasta de saída")
     for sub in ("quadros", "respostas"):
         shutil.rmtree(os.path.join(pasta, sub), ignore_errors=True)
         os.makedirs(os.path.join(pasta, sub))
+    with open(os.path.join(pasta, MARCADOR), "w", encoding="utf-8") as f:
+        f.write("Pasta criada pelo plugin Aderência de Cartas. O plugin pode apagar e refazer o que há nela.\n")
     lista, moldura, avisos, modelo = leitura.camadas(caminho, os.path.join(pasta, "vetores"))
     folha_geo, src, origem, lida = leitura.le_moldura(moldura, lista, escala)
     if lida and lida != escala:
@@ -335,6 +346,8 @@ def _fecha(pasta, t, marcas, novas, avisos, faltam, desloc, uso, limites, revisa
             t["totais"][c], [(m["medida"], m["marca"], m["parte"]) for m in marcas if m["componente"] == c],
             sum(n["medida"] for n in novas if n["componente"] == c and n["conta"]))
     r = nota.resume_carta(comps, {c: v[0] for c, v in K.COMPONENTES.items()}, *limites)
+    r["surgiu"] = nota.surgiu(comps, t["escala"], {c: v[1] for c, v in K.COMPONENTES.items()}, K.SURGIU_GRANDE)
+    r["falta_conjunto"] = any(x["grande"] for x in r["surgiu"])
     res = max((q["res"] for q in t["quadros"] if q["tipo"] == "quadro"), default=0.0)
     if res > K.RESOLUCAO_BOA:
         avisos = avisos + [f"cada pixel enviado à IA vale {res:.0f} m: estradas estreitas podem não aparecer e baixar a "

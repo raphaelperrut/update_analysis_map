@@ -53,6 +53,19 @@ Quando tudo foi conferido e visto, vira **nota = C / (T + N)**: o que coincide d
 
 Quando a carta não tem nenhuma feição principal de um componente (T = 0) e a imagem mostra uma nova, não há aderência a medir: o componente sai como "só na imagem", sem nota, e fica fora da média. O relatório lista o que surgiu.
 
+## Quando falta um conjunto inteiro
+
+A nota não mede essa falta. Para uma cidade nova não passar despercebida, a carta ganha o sinal ▲ e sobe para o primeiro grupo do ranking, seja qual for a nota, quando o que surgiu tem pelo menos:
+
+| O que surgiu | Tamanho na escala da carta | Em 1:50.000 | Em 1:100.000 |
+|---|---|---|---|
+| Estrada, ferrovia, drenagem | 100 mm | 5 km | 10 km |
+| Massa d'água | 160 mm² | 40 ha | 160 ha |
+| Área edificada | 250 mm² | 62 ha | 250 ha |
+| Edificação | 10 construções | 10 | 10 |
+
+Esses tamanhos também são provisórios.
+
 ## Como a falta vira tamanho (N)
 
 | Falta | Quanto soma em N |

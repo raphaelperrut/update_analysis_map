@@ -1,0 +1,169 @@
+{
+ "type": "FeatureCollection",
+ "name": "aderencia_das_cartas",
+ "crs": {
+  "type": "name",
+  "properties": {
+   "name": "urn:ogc:def:crs:EPSG::4674"
+  }
+ },
+ "formato": "aderencia-cartas",
+ "versao_formato": 1,
+ "gerado_em": "2026-12-27T06:46",
+ "folhas_avaliadas": {
+  "1:50.000": 2
+ },
+ "conjuntos": [
+  "Vias de deslocamento",
+  "Ferrovia",
+  "Hidrografia",
+  "Área edificada",
+  "Edificação",
+  "Vegetação"
+ ],
+ "como_ler": "Nota de 0 a 1 por folha e por conjunto de feições: 1 é carta em dia com a imagem, 0 é nada mais coincide. A partir de 0,90: em dia. De 0,75 a 0,90: olhar com calma. Abaixo de 0,75: atualizar. Os limites são provisórios. Folhas que não aparecem aqui não foram avaliadas. A data dos vetores é informativa e não muda a nota.",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "folha_mi": "1644-1",
+    "folha_inom": "SC-22-Z-B-III-1",
+    "escala": "1:50.000",
+    "escala_denominador": 50000,
+    "carta": "MI_1644-1_50k_generalizado",
+    "data_dos_vetores": "2025-07",
+    "data_da_imagem": "09/2025",
+    "imagem": "CBERS-4A WPM 07/09/2025, 2 m",
+    "avaliada_em": "2026-12-27",
+    "nota_geral": 0.9348,
+    "parecer_geral": "em dia",
+    "conjuntos_a_atualizar": null,
+    "conjuntos_a_olhar_com_calma": "Vias de deslocamento",
+    "surgiu_e_a_carta_nao_tinha": null,
+    "falta_conjunto_inteiro": false,
+    "nota_vias_de_deslocamento": 0.8713,
+    "parecer_vias_de_deslocamento": "olhar com calma",
+    "situacao_vias_de_deslocamento": "avaliado",
+    "nota_ferrovia": null,
+    "parecer_ferrovia": "não há na carta",
+    "situacao_ferrovia": "não há",
+    "nota_hidrografia": 0.9838,
+    "parecer_hidrografia": "em dia",
+    "situacao_hidrografia": "avaliado",
+    "nota_area_edificada": 0.9624,
+    "parecer_area_edificada": "em dia",
+    "situacao_area_edificada": "avaliado",
+    "nota_edificacao": 0.8966,
+    "parecer_edificacao": "em dia",
+    "situacao_edificacao": "avaliado",
+    "nota_vegetacao": 0.9599,
+    "parecer_vegetacao": "em dia",
+    "situacao_vegetacao": "avaliado",
+    "avaliacao_completa": true,
+    "quadros_sem_resposta": 0,
+    "revisada_por_operador": false,
+    "limite_em_dia": 0.9,
+    "limite_atualizar": 0.75,
+    "versao_do_calculo": "0.2.0"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -48.5,
+       -10.25
+      ],
+      [
+       -48.25,
+       -10.25
+      ],
+      [
+       -48.25,
+       -10.0
+      ],
+      [
+       -48.5,
+       -10.0
+      ],
+      [
+       -48.5,
+       -10.25
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "folha_mi": "1644-3",
+    "folha_inom": "SC-22-Z-B-III-3",
+    "escala": "1:50.000",
+    "escala_denominador": 50000,
+    "carta": "MI_1644-3_50k_generalizado",
+    "data_dos_vetores": "2025-07",
+    "data_da_imagem": "09/2025",
+    "imagem": "CBERS-4A WPM 07/09/2025, 2 m",
+    "avaliada_em": "2026-12-27",
+    "nota_geral": 0.9776,
+    "parecer_geral": "em dia",
+    "conjuntos_a_atualizar": null,
+    "conjuntos_a_olhar_com_calma": null,
+    "surgiu_e_a_carta_nao_tinha": null,
+    "falta_conjunto_inteiro": false,
+    "nota_vias_de_deslocamento": 0.9783,
+    "parecer_vias_de_deslocamento": "em dia",
+    "situacao_vias_de_deslocamento": "avaliado",
+    "nota_ferrovia": null,
+    "parecer_ferrovia": "não há na carta",
+    "situacao_ferrovia": "não há",
+    "nota_hidrografia": 0.9995,
+    "parecer_hidrografia": "em dia",
+    "situacao_hidrografia": "avaliado",
+    "nota_area_edificada": 0.9506,
+    "parecer_area_edificada": "em dia",
+    "situacao_area_edificada": "avaliado",
+    "nota_edificacao": 0.9655,
+    "parecer_edificacao": "em dia",
+    "situacao_edificacao": "avaliado",
+    "nota_vegetacao": 0.994,
+    "parecer_vegetacao": "em dia",
+    "situacao_vegetacao": "avaliado",
+    "avaliacao_completa": true,
+    "quadros_sem_resposta": 0,
+    "revisada_por_operador": false,
+    "limite_em_dia": 0.9,
+    "limite_atualizar": 0.75,
+    "versao_do_calculo": "0.2.0"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -48.5,
+       -10.5
+      ],
+      [
+       -48.25,
+       -10.5
+      ],
+      [
+       -48.25,
+       -10.25
+      ],
+      [
+       -48.5,
+       -10.25
+      ],
+      [
+       -48.5,
+       -10.5
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

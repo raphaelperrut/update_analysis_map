@@ -15,7 +15,7 @@ import os
 from qgis.core import QgsProject, QgsRasterLayer
 
 from . import classes as K
-from . import ia, leitura, motor, relatorio
+from . import folhas, ia, leitura, motor, relatorio
 
 
 def _pastas(saida):
@@ -103,13 +103,15 @@ def responder(saida, carta, quadro, resposta):
 
 
 def calcular(saida, em_dia=K.LIMITE_NAO_ATUALIZAR, atualizar=K.LIMITE_ATUALIZAR):
-    """Calcula as notas e grava relatorio.html e ranking.csv. Devolve o ranking, da menor nota para a maior."""
+    """Calcula as notas e grava relatorio.html, ranking.csv e folhas.geojson, que a aba do mapa importa. Devolve o ranking."""
     rs = [motor.calcula(p, (em_dia, atualizar)) for p in _pastas(saida)]
     rs = [r for r in rs if any(v["V"] + v["X"] for v in r["componentes"].values())]
     if not rs:
         raise leitura.ErroCarta("ainda não há respostas para calcular")
     relatorio.grava_html(rs, os.path.join(saida, "relatorio.html"))
     relatorio.grava_csv(rs, os.path.join(saida, "ranking.csv"))
-    return [{"carta": r["nome"], "nota": r["nota"], "o_que_fazer": relatorio.frase(r),
+    fora = dict(folhas.grava(rs, os.path.join(saida, "folhas.geojson"), K.CONJUNTOS))
+    return [{"carta": r["nome"], "nota": r["nota"], "falta_conjunto_inteiro": r["falta_conjunto"], "o_que_fazer": relatorio.frase(r),
              "conjuntos": {c: v["nota"] for c, v in r["conjuntos"].items()}, "faltam": r["faltam"],
-             "avisos": r["avisos"]} for r in relatorio.ordena(rs)]
+             "avisos": r["avisos"] + ([f"não vai para o mapa: {fora[r['nome']]}"] if r["nome"] in fora else [])}
+            for r in relatorio.ordena(rs)]

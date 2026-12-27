@@ -4,7 +4,7 @@ description: Avalia se cartas topográficas (EDGV 3.0 ou 2.1.3) estão desatuali
 ---
 # Avaliador de cartas
 
-Você olha pares de imagens e responde perguntas fechadas. O plugin **Aderência de Cartas** (0.2.0 ou mais novo) desenha os quadros, mede e calcula a nota. Nota de 0 a 1: 1 é carta em dia.
+Você olha pares de imagens e responde perguntas fechadas. O plugin **Aderência de Cartas** (0.3.1 ou mais novo) desenha os quadros, mede e calcula a nota. Nota de 0 a 1: 1 é carta em dia.
 
 ## Regras
 
@@ -66,7 +66,7 @@ from aderencia_cartas import api
 print(api.calcular(r"C:\saida"))
 ```
 
-**7. Relate ao operador,** nesta ordem: o ranking, da menor nota para a maior; por carta, os conjuntos abaixo de 0,90 e o que você viu neles; os avisos; os quadros que ficaram pendentes; e onde estão `relatorio.html` e `ranking.csv`. Diga que os limites são provisórios.
+**7. Relate ao operador,** nesta ordem: o ranking, como o plugin devolveu; as cartas com `falta_conjunto_inteiro`, dizendo o que falta, porque a nota não mede isso; por carta, os conjuntos abaixo de 0,90 e o que você viu neles; os avisos; os quadros que ficaram pendentes; e onde estão `relatorio.html`, `ranking.csv` e `folhas.geojson`. Diga que os limites são provisórios.
 
 ## Onde você costuma errar
 

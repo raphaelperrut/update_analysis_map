@@ -32,7 +32,7 @@ Confira a **escala** de cada linha: ela define os tamanhos mínimos. As opções
 
 No caminho do agente, ele vê o nome das pastas. **Não ponha o ano no nome do arquivo da carta**, para não influenciar a resposta.
 
-**Pasta de saída.** Guarda tudo o que é gerado. **Use uma pasta nova e vazia, nunca a pasta das cartas**: o plugin refaz subpastas chamadas `quadros`, `respostas` e `vetores` e apagaria as suas, se tivessem esses nomes. Se você parar no meio, clique em **Avaliar cartas** de novo: só os quadros que faltam são enviados. Trocar a imagem, a escala, o arquivo da carta ou a versão do plugin refaz os quadros e **apaga as respostas anteriores** daquela carta.
+**Pasta de saída.** Guarda tudo o que é gerado. Escolha uma pasta só para isso. Se já existir nela uma pasta com o nome da carta que o plugin não criou, ele para e pede outra. Se você parar no meio, clique em **Avaliar cartas** de novo: só os quadros que faltam são enviados. Trocar a imagem, a escala, o arquivo da carta ou a versão do plugin refaz os quadros e **apaga as respostas anteriores** daquela carta.
 
 Clique em **Avaliar cartas**. Pela API, a janela mostra o número de perguntas e o custo estimado, e pede confirmação antes de enviar.
 
@@ -40,10 +40,11 @@ Clique em **Avaliar cartas**. Pela API, a janela mostra o número de perguntas e
 
 ![Aba Resultado com o ranking, a legenda e os limites](figuras/janela_resultado.png)
 
-A tabela traz as cartas da menor nota para a maior, a nota de cada conjunto e o que fazer. Na pasta de saída ficam:
+A tabela traz primeiro as cartas a atualizar e as com o sinal ▲, depois as de olhar com calma e as em dia. Em cada grupo, da menor nota para a maior. O sinal ▲ quer dizer que falta na carta [um conjunto inteiro](metodo.md#quando-falta-um-conjunto-inteiro). Na pasta de saída ficam:
 
 - `relatorio.html`: o ranking e, para cada carta, um mapa das marcas, as contas e as maiores diferenças;
-- `ranking.csv`: a mesma tabela para planilha, com ponto e vírgula e vírgula decimal.
+- `ranking.csv`: a mesma tabela para planilha, com ponto e vírgula e vírgula decimal;
+- `folhas.geojson`: uma folha por carta, para a aba do mapa.
 
 Uma carta até 5 anos mais velha que a imagem, com nota abaixo do limite de atualizar, sai marcada como **investigar**. Para isso é preciso informar as duas datas.
 
@@ -60,6 +61,19 @@ Os limites de 0,90 e 0,75 também são mudados nesta aba e valem depois de recal
 
 > Clicar em **Calcular notas** ou **Avaliar cartas** depois da revisão refaz as marcas a partir das respostas da IA e descarta as suas correções.
 
+## Aba 3: Mapa do Brasil
+
+![Página exportada do mapa, com as duas folhas de Palmas](figuras/mapa_do_brasil.png)
+
+*Página interativa gerada pelo plugin com as duas folhas de Palmas.*
+
+1. Clique em **Importar GeoJSON** e escolha um ou mais `folhas.geojson`. Se a folha já tem dados naquela escala, o plugin mostra os atuais e os novos e pergunta se deve substituir.
+2. Escolha a escala e o que mostrar: a nota geral ou um conjunto de feições. Passe o mouse para ver as notas da folha; clique para fixá-la no painel.
+3. **Exportar GeoJSON compilado** grava um arquivo por escala, que pode ser importado em outro computador.
+4. **Exportar HTML interativo** grava uma página só, que abre em qualquer navegador, sem internet.
+
+O mapa fica guardado no perfil do QGIS. **Folha sem cor não foi avaliada, o que não quer dizer que esteja em dia.** Só entram cartas no enquadramento padrão da escala. Duas folhas 1:100.000, com as partes delas nas escalas maiores, e 107 das 559 folhas 1:250.000 aparecem só com o INOM, porque as fontes públicas não confirmam o número MI.
+
 ## Sem cliques, com um agente
 
 O módulo `aderencia_cartas.api` tem as funções `preparar`, `pendentes`, `pergunta`, `responder` e `calcular`. Um agente de IA ligado ao QGIS por MCP pode usá-las para fazer a avaliação inteira. A pasta [`agente/avaliador-de-cartas`](../agente/avaliador-de-cartas/LEIA-ME.md) traz o roteiro pronto para o Claude. O caminho inteiro por MCP ainda não foi testado.
@@ -73,5 +87,7 @@ O módulo `aderencia_cartas.api` tem as funções `preparar`, `pendentes`, `perg
 | os vetores parecem deslocados cerca de N m | confira o sistema de coordenadas antes de usar a nota |
 | a moldura indica outra escala | corrija a escala na tabela e avalie de novo |
 | Há cartas com o mesmo nome | renomeie os arquivos |
+| a pasta já existe e não foi criada pelo plugin | escolha outra pasta de saída |
+| não é um GeoPackage | o arquivo está danificado ou tem a extensão errada |
 | cada pixel enviado à IA vale N m | estradas estreitas podem não aparecer; reveja as marcas de vias |
 | mais da metade da folha não tem cobertura do solo na carta | a vegetação que falta não foi avaliada |

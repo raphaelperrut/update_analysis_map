@@ -60,6 +60,9 @@ class Fila(QObject):
         pasta, escala, q, _ = item
         corpo = json.dumps(ia.corpo_da_chamada(q, escala, pasta + "/quadros", self.modelo)).encode("utf-8")
         pedido = QNetworkRequest(QUrl(ia.URL))
+        # a chave nunca segue para outro endereço
+        pedido.setAttribute(QNetworkRequest.Attribute.RedirectPolicyAttribute,
+                            QNetworkRequest.RedirectPolicy.ManualRedirectPolicy)
         for k, v in ia.cabecalhos(self.chave).items():
             pedido.setRawHeader(k.encode(), v.encode())
         r = QgsNetworkAccessManager.instance().post(pedido, QByteArray(corpo))

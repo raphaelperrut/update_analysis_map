@@ -11,7 +11,7 @@ from qgis.PyQt.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QCo
                                  QVBoxLayout, QWidget)
 
 from . import classes as K
-from . import envio, ia, leitura, motor, nota, relatorio
+from . import envio, folhas, ia, leitura, mapa_brasil, motor, nota, relatorio
 
 GUARDA = "aderencia_cartas/"
 ESCALAS = [25000, 50000, 100000, 250000]
@@ -33,6 +33,7 @@ class Janela(QDialog):
         self.abas = QTabWidget()
         self.abas.addTab(self._aba_dados(), "1. Cartas e imagem")
         self.abas.addTab(self._aba_resultado(), "2. Resultado")
+        self.abas.addTab(mapa_brasil.Aba(self), "3. Mapa do Brasil")
         self.barra = QProgressBar()
         self.barra.setValue(0)
         self.estado = QLabel("Inclua as cartas, escolha a imagem e clique em Avaliar.")
@@ -430,11 +431,14 @@ class Janela(QDialog):
         self.resultados = relatorio.ordena(rs)
         relatorio.grava_html(rs, os.path.join(saida, "relatorio.html"))
         relatorio.grava_csv(rs, os.path.join(saida, "ranking.csv"))
+        fora = folhas.grava(rs, os.path.join(saida, "folhas.geojson"), K.CONJUNTOS)
         self._mostra()
         us = sum((r["uso"]["input_tokens"] * PRECO[self.modelo.currentText()][0]
                   + r["uso"]["output_tokens"] * PRECO[self.modelo.currentText()][1]) / 1e6 for r in rs)
         self.estado.setText(f"Cartas avaliadas: {len(rs)}. Relatório em {os.path.join(saida, 'relatorio.html')}."
-                            + (f" Custo na API: cerca de US$ {us:.2f}." if us else ""))
+                            + (f" Custo na API: cerca de US$ {us:.2f}." if us else "")
+                            + " Para pôr no mapa do Brasil, importe folhas.geojson na aba 3."
+                            + "".join(f" {n} não vai para o mapa: {m}." for n, m in fora))
         self.abas.setCurrentIndex(1)
 
     def _mostra(self):
@@ -442,7 +446,7 @@ class Janela(QDialog):
         for r in self.resultados:
             i = self.res.rowCount()
             self.res.insertRow(i)
-            vals = [(r["nome"], None), (relatorio.nt(r["nota"]), relatorio.CORES[nota.parecer(r["nota"], *r["limites"])])]
+            vals = [(r["nome"], None), (relatorio.nota_marcada(r), relatorio.cor_da_nota(r))]
             for c in K.CONJUNTOS:
                 v = r["conjuntos"][c]
                 vals.append((relatorio.nt(v["nota"]) if v["nota"] is not None else v["situacao"],

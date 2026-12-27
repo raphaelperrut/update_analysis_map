@@ -93,6 +93,19 @@ LADO_RECORTE_RUA_MM = 10.0  # 250 m em 1:25.000
 LIMITE_NAO_ATUALIZAR = 0.90
 LIMITE_ATUALIZAR = 0.75
 
+# ---- conjunto que a carta não tem e a imagem mostra ----
+# a partir deste tamanho (mm, mm² ou quantidade) a carta sobe no ranking, mesmo com nota alta
+SURGIU_GRANDE = {
+    "via": 100.0,
+    "arruamento": 100.0,
+    "ferrovia": 100.0,
+    "drenagem": 100.0,
+    "massa_dagua": 160.0,
+    "area_edificada": 250.0,
+    "edificacao": 10.0,
+    "vegetacao": 400.0,
+}
+
 NAO_DEFINIDO = {None, "", " ", "NULL", "Desconhecido", "Desconhecida"}
 
 
@@ -192,6 +205,11 @@ def _codigo(v):
         return None
 
 
+_VEG_TEXTO = {sem_acento(t): t for t in (*_VEG_CLASSE.values(), *_VEG_CODIGO.values())}
+_VEG_TEXTO.update({"cerradao": "cerrado", "campo cerrado": "cerrado", "restinga": "restinga",
+                   "vegetacao cultivada": "cultivo", "cultura": "cultivo", "lavoura": "cultivo"})
+
+
 def interpreta(tabela, atributos):
     """Lê os atributos de uma feição. Devolve None se ela não entra na conferência."""
     comp = componente(tabela)
@@ -243,7 +261,8 @@ def interpreta(tabela, atributos):
             if cod == 1296:
                 r["tipo"] = "reflorestamento"
             elif cod is None:
-                r["tipo"] = sem_acento(a.get("tipo", "vegetação")) or "vegetação"
+                # só tipos conhecidos: este texto vai para a pergunta feita à IA
+                r["tipo"] = _VEG_TEXTO.get(sem_acento(a.get("tipo", "")), "vegetação")
             else:
                 r["tipo"] = "cultivo" if 100 <= cod < 200 else _VEG_CODIGO.get(cod // 100, "vegetação")
         else:

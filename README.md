@@ -4,7 +4,7 @@ Plugin do QGIS que compara os vetores de uma ou mais cartas topográficas com um
 
 A nota vai de 0 a 1: **1 é carta em dia, 0 é nada mais coincide**.
 
-> **Versão 0.2.0, experimental.** A nota serve para triagem: os limites não foram calibrados, e o operador deve conferir as marcas antes de decidir. Veja os [limites conhecidos](docs/limites.md).
+> **Versão 0.3.1, experimental.** A nota serve para triagem: os limites não foram calibrados, e o operador deve conferir as marcas antes de decidir. Veja os [limites conhecidos](docs/limites.md).
 
 ![Janela do plugin com as duas folhas de Palmas em ordem de nota: MI 1644-1 com 0,93 e MI 1644-3 com 0,98](docs/figuras/janela_resultado.png)
 
@@ -17,6 +17,7 @@ A nota vai de 0 a 1: **1 é carta em dia, 0 é nada mais coincide**.
 3. O plugin divide cada folha em quadros e desenha os vetores sobre a imagem.
 4. Uma IA olha cada quadro e responde perguntas fechadas: cada feição confere, mudou ou sumiu? Em qual célula falta algo na carta? **Ela não dá nota, não desenha e não extrai nada.**
 5. O plugin mede o que foi marcado, calcula a nota de cada conjunto e ordena as cartas, da que mais precisa de atualização para a que menos precisa.
+6. As notas podem ir para um mapa do Brasil, folha a folha, que se exporta como GeoJSON ou como página interativa.
 
 | O que a IA vê primeiro: só a imagem | Depois: a imagem com os vetores e as etiquetas |
 |---|---|
@@ -31,7 +32,7 @@ São avaliados seis conjuntos: vias de deslocamento, ferrovia, hidrografia, áre
 | 0,90 a 1 | verde | em dia |
 | 0,75 a 0,90 | amarelo | olhar com calma |
 | 0 a 0,75 | vermelho | atualizar |
-| sem nota | lilás | a carta não tem o conjunto, mas ele aparece na imagem |
+| sem nota | lilás | a carta não tem o conjunto, mas ele aparece na imagem; se for grande, a carta ganha o sinal ▲ e sobe no ranking |
 | sem nota | cinza | não deu para avaliar |
 
 Os limites são provisórios: não foram calibrados e podem ser mudados na janela.
@@ -71,7 +72,11 @@ Nenhuma das duas tem ferrovia. O relatório mostra, para cada folha, o mapa das 
 
 Verde confere, amarelo mudou em parte, vermelho não existe ou mudou de tipo, e roxo é a célula em que falta algo na carta. As diferenças não foram verificadas em campo.
 
-Arquivos: [relatorio.html](docs/exemplo/relatorio.html) (baixe e abra no navegador) e [ranking.csv](docs/exemplo/ranking.csv).
+As mesmas notas no mapa do Brasil:
+
+![Mapa do Brasil do plugin, com as folhas 1644-1 e 1644-3 em verde e as notas da 1644-1 no painel ao lado](docs/figuras/mapa_do_brasil.png)
+
+Arquivos: [relatorio.html](docs/exemplo/relatorio.html) e [mapa_do_brasil.html](docs/exemplo/mapa_do_brasil.html) (baixe e abra no navegador), [ranking.csv](docs/exemplo/ranking.csv) e [folhas.geojson](docs/exemplo/folhas.geojson).
 
 ## O que já foi testado
 
@@ -83,7 +88,9 @@ Folhas 1:25.000 da região de Palmas, avaliadas certas e com erros plantados. Qu
 | **São João, folha nova, com o plugin congelado** | **0,92** | não feito | **0,74** |
 | Luzimangues, folha nova, mas o cálculo mudou depois | 0,92 | não feito | 0,69 |
 
-A nota caiu quando a carta piorou. **Isso vale para uma região, uma produção e uma imagem**, e erro plantado não é carta velha. Drenagem que falta na carta passou despercebida nos 8 casos. Detalhes em [docs/resultados.md](docs/resultados.md).
+A nota caiu quando a carta piorou. **Isso vale para uma região, uma produção e uma imagem**, e erro plantado não é carta velha. Drenagem que falta na carta passou despercebida nos 8 casos.
+
+Uma carta antiga, Barreiras (BA), 1:100.000, de 1978, teve **0,40 ▲**, sem gabarito para dizer qual seria a nota certa. Detalhes em [docs/resultados.md](docs/resultados.md).
 
 Falta testar no Windows, com a API de verdade, com um WMS real e pelo caminho do agente via MCP.
 
@@ -114,4 +121,6 @@ As figuras e o relatório de exemplo não são código e têm licença própria:
 - **Imagem:** CBERS-4A, sensor WPM, cena CBERS_4A_WPM_20250907_208_126_L4, de 07/09/2025. Crédito: INPE. [CC BY-SA 3.0](https://registry.opendata.aws/cbers/). Fusão de 2 m e ajuste de cores feitos neste projeto.
 - **Figuras que combinam os dois** (`docs/figuras/`) e o **relatório de exemplo** (`docs/exemplo/`): CC BY-SA 4.0.
 
-Nenhum arquivo de vetor e nenhuma imagem original são distribuídos aqui.
+- **Grade e limites do mapa do Brasil** (`aderencia_cartas/dados/grade_brasil.json`): articulação 1:100.000 da ANA; Mapa Índice Digital 2021 e malhas territoriais do IBGE. Gerada por `ferramentas/gera_grade_brasil.py`.
+
+Nenhum arquivo de vetor das cartas e nenhuma imagem original são distribuídos aqui.

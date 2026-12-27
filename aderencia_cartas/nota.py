@@ -66,6 +66,20 @@ def parecer(nota, nao_atualizar, atualizar):
     return "olhar com calma"
 
 
+def surgiu(componentes, escala, formas, grande):
+    """O que a imagem mostra e a carta não tem: [{componente, medida, grande}], do que mais pesa para o que menos pesa.
+
+    formas: {componente: linha, area ou ponto}. grande: {componente: tamanho em mm, mm² ou quantidade}.
+    """
+    mm = escala / 1000.0
+    lista = []
+    for c, r in componentes.items():
+        if r["situacao"] == "só na imagem":
+            vezes = r["N"] / {"linha": mm, "area": mm * mm}.get(formas[c], 1.0) / grande[c]
+            lista.append((vezes, {"componente": c, "medida": r["N"], "grande": vezes >= 1}))
+    return [x for _, x in sorted(lista, key=lambda t: -t[0])]
+
+
 def resume_carta(componentes, conjuntos_de, nao_atualizar, atualizar):
     """componentes: {componente: resultado}. conjuntos_de: {componente: conjunto}.
 

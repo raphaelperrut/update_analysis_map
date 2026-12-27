@@ -1,3 +1,3 @@
-﻿posicao;carta;escala;data_vetores;data_imagem;nota_carta;o_que_fazer;investigar;nota_Vias de deslocamento;nota_Ferrovia;nota_Hidrografia;nota_Área edificada;nota_Edificação;nota_Vegetação
-1;MI_1644-1_50k_generalizado;50000;2025-07;09/2025;0,935;Olhar com calma vias de deslocamento;;0,871;;0,984;0,962;0,897;0,960
-2;MI_1644-3_50k_generalizado;50000;2025-07;09/2025;0,978;Nada a atualizar agora;;0,978;;0,999;0,951;0,965;0,994
+﻿posicao;carta;escala;data_vetores;data_imagem;nota_carta;o_que_fazer;investigar;nota_Vias de deslocamento;nota_Ferrovia;nota_Hidrografia;nota_Área edificada;nota_Edificação;nota_Vegetação;falta_conjunto_inteiro
+1;MI_1644-1_50k_generalizado;50000;2025-07;09/2025;0,935;Olhar com calma vias de deslocamento;;0,871;;0,984;0,962;0,897;0,960;
+2;MI_1644-3_50k_generalizado;50000;2025-07;09/2025;0,978;Nada a atualizar agora;;0,978;;0,999;0,951;0,965;0,994;

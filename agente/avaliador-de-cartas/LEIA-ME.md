@@ -5,7 +5,7 @@ São duas peças. O **plugin** Aderência de Cartas fica no QGIS, desenha os qua
 ## Instalar, uma vez só
 
 1. **Plugin:** no QGIS, Complementos > Gerenciar e instalar complementos > Instalar a partir do ZIP, e escolha o zip do plugin.
-2. **Ligação entre o Claude e o QGIS:** use um complemento de MCP para o QGIS que tenha uma ferramenta que execute código Python, com o servidor ligado. A segurança desse complemento **não foi analisada neste projeto**.
+2. **Ligação entre o Claude e o QGIS:** um complemento MCP do QGIS com uma ferramenta que execute código Python, com o servidor ligado. Um que serve é o QGIS MCP, de nkarasiak. A versão 0.16.4 foi lida em 27/12/2026, sem indício de código malicioso encontrado. Ela executa código Python no QGIS: ligue o servidor só durante o uso. Baixe pela tag: https://github.com/nkarasiak/qgis-mcp/archive/refs/tags/v0.16.4.zip. Não use `pip install qgis-mcp` nem `uvx qgis-mcp`: no PyPI esse nome é de outro autor.
 3. **Agente:** descompacte esta pasta. No Claude Code, abra a pasta ou copie-a para `.claude/skills/`.
 
 ## Usar
@@ -13,7 +13,7 @@ São duas peças. O **plugin** Aderência de Cartas fica no QGIS, desenha os qua
 1. Abra o QGIS com a imagem atual carregada e ligue o servidor do MCP.
 2. No Claude, escreva, por exemplo: *Avalie as cartas da pasta C:\cartas, escala 1:50.000, com a camada "imagem 2026", e grave em C:\saida.*
 3. Acompanhe. Nos testes, um agente levou de 4 a 8 minutos por carta 1:25.000 ou 1:50.000. Se parar no meio, peça para continuar: ele retoma do que falta.
-4. No fim, abra `relatorio.html`. Para corrigir uma marca, abra o plugin com as mesmas cartas e a mesma pasta de saída, clique em Calcular notas, carregue as marcas no mapa, edite, salve e clique em Recalcular.
+4. No fim, abra `relatorio.html`. Para pôr as notas no mapa do Brasil, importe `folhas.geojson` na aba 3 do plugin. Para corrigir uma marca, abra o plugin com as mesmas cartas e a mesma pasta de saída, clique em Calcular notas, carregue as marcas no mapa, edite, salve e clique em Recalcular.
 
 ## Cuidados
 

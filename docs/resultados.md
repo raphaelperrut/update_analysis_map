@@ -1,11 +1,13 @@
 # Resultados dos testes
 
-Versão 0.2.0, 27/12/2026.
+27/12/2026.
+
+Perguntas e cálculo da versão 0.2.0, iguais na 0.3.1. A 0.3.1 só mudou a ordem do ranking, os avisos e a segurança.
 
 ## Como foi feito
 
 - **Cartas:** três folhas 1:25.000 da região de Palmas (TO), todas com vetores de 2025, e as duas folhas 1:50.000 generalizadas delas.
-- **Imagem:** CBERS-4A de 07/09/2025, 2 m (INPE).
+- **Imagem:** CBERS-4A de 07/09/2025, 2 m (INPE). Em Barreiras, Google Satélite, de data desconhecida.
 - **Erros plantados:** um programa sorteia feições e as apaga, desloca, deforma, inventa ou troca de tipo, até cerca de 10% ou 30% do tamanho de cada conjunto. A mesma folha é avaliada certa e com erros, com nomes sorteados.
 - **Quem respondeu como IA:** agentes do Claude, um por carta, sem contexto do projeto. Eles não sabiam a idade da carta, se havia erros nem a nota esperada. **A API de verdade ainda não foi usada.** Os agentes ampliaram trechos das imagens por conta própria, o que a API não faz.
 - **Nota esperada:** calculada por geometria, comparando a carta com erros com a carta certa.
@@ -35,11 +37,11 @@ Folhas com 30% de erros:
 | Drenagem | 0,78 | 0,75 | 0,82 | 0,73 | 0,81 | 0,66 |
 | Massa d'água | 0,82 | 0,79 | 0,67 | 0,67 | 0,70 | 0,70 |
 | Área edificada | 0,68 | 0,58 | não há | | 0,70 | 0,66 |
+| Edificação | 0,65 | cerca de 0,70 | 0,88 | sem erros | 0,69 | cerca de 0,70 |
 | Vegetação | 0,65 | 0,68 | 0,69 | 0,68 | 0,69 | 0,66 |
 
-A edificação não está na tabela. Em São João ela não recebeu erros e teve nota alta, o que segura a nota da folha: só com os conjuntos que receberam erros, os 0,74 seriam 0,69.
-
-**A tabela não mede precisão.** Nas folhas certas a IA já tira pontos onde nada foi plantado, e esses alarmes a mais compensam em parte os erros que ela não vê. Uma nota perto da esperada pode ser soma de dois enganos.
+- **Edificação em São João** não recebeu erros plantados e segura a média: só com os conjuntos que receberam erros, a folha teria 0,69, e não 0,74.
+- **A coincidência com o esperado não é precisão.** Parte dela vem de alarmes a mais que compensam erros não vistos. Exemplo: as estradas de São João já perdem 0,09 na folha certa.
 
 Folhas certas, em que o esperado seria perto de 1:
 
@@ -53,7 +55,7 @@ Folhas certas, em que o esperado seria perto de 1:
 | Edificação | 0,90 | 0,89 | 1,00 |
 | Vegetação | 0,98 | 0,96 | 0,83 |
 
-As cartas certas não chegam a 1 porque a IA também aponta diferenças onde nada foi plantado. Não foi verificado em campo se são falhas da carta, mudanças entre a produção e a imagem, ou erros da IA. Em Luzimangues, área edificada e vegetação deram 0,83: **uma carta em dia pode receber amarelo em algum conjunto.**
+As cartas certas não chegam a 1 porque a IA também aponta diferenças onde nada foi plantado. Não foi verificado em campo se são falhas da carta, mudanças entre a produção e a imagem, ou erros da IA. Uma carta em dia pode receber amarelo em algum conjunto, como Luzimangues em área edificada e vegetação (0,83).
 
 ## O que mudou em relação à primeira rodada
 
@@ -93,20 +95,30 @@ O relatório completo está em [exemplo/relatorio.html](exemplo/relatorio.html).
 
 ## Carta antiga: Barreiras (MI 1891), 1:100.000, 1978
 
-**Nota 0,52.** Leia só como indicação, porque foi medida com uma versão anterior das perguntas, em que a IA ainda contornava o que faltava, e sobre o Google Satélite, de data desconhecida. **Não foi refeita com as perguntas atuais.** Quem respondeu não sabia a idade da carta.
+**Nota 0,40 ▲**, medida às cegas com as mesmas perguntas das outras folhas, por três agentes que dividiram os 70 quadros.
 
-- Vias 0,20, hidrografia 0,91 e edificação 0,46. A área edificada só aparece na imagem e ficou sem nota.
-- Parte dos 1.250 km de estradas novas pode ser caminho de fazenda, e não estrada pública.
-- Na 0.1.0 a carta tinha 0,38 e as vias 0,28. As notas não são comparáveis: mudaram a regra do conjunto só na imagem, a resolução e quem respondeu.
-- **Erro da IA em carta antiga:** no teste da 0.1.0, de 18 pontos de estrada marcados "não existe" e revistos com zoom maior, a estrada estava bem visível em 3 e com traço fraco em outros 4.
-- Nenhuma imagem do Google está neste repositório.
+| Conjunto | Nota | O que pesou |
+|---|---|---|
+| Vias de deslocamento | 0,21 | metade dos 811 km confere; 1.060 km de estradas que a carta não tem |
+| Hidrografia | 0,55 | drenagem 0,93; massa d'água 0,55, com 573 ha de represas e reservatórios que faltam |
+| Edificação | 0,45 | 36 de 65 vistas ainda existem; 48 construções grandes que faltam |
+| Área edificada | falta na carta | 1.542 ha na imagem |
+| Ferrovia | falta na carta | 10,3 km na imagem, **a confirmar**: um agente viu ferrovia e outro achou que pode ser rodovia ou obra |
+| Vegetação | não há na carta | |
+
+- A cidade não entra na média, porque a carta não tem área edificada de tamanho comparável. Por isso o sinal ▲: ele põe a carta no primeiro grupo do ranking.
+- Foi usado o Google Satélite, só para o teste. Nenhuma imagem dele nem o relatório desta carta estão neste repositório.
+- Boa parte dos 1.060 km pode ser estrada de fazenda, e não via pública. O limite entre estrada e caminho entre talhões é subjetivo.
+- **A IA erra em carta antiga também.** Em uma revisão com zoom da primeira versão, de 18 pontos de estrada marcados "não existe", 3 tinham estrada bem visível, 4 tinham traço fraco e 1 estava sob mata. Essa revisão não foi repetida nesta versão.
+- Com perguntas anteriores, a nota foi 0,38 na versão 0.1.0 e 0,52 em uma versão intermediária. A diferença mostra que a nota depende das perguntas: só compare cartas avaliadas com a mesma versão.
 
 ## Tempo e custo por carta
 
 | Etapa | Valor | Como foi obtido |
 |---|---|---|
-| Preparar os quadros | 6 a 14 s | medido com imagem local |
+| Preparar os quadros | 6 a 14 s | medido com imagem local; 23 s em Barreiras, com 70 quadros e imagem da internet |
 | Responder, um agente do Claude por carta | 4 a 8 min, média de 6 | medido em 9 cartas, de 3 a 6 agentes ao mesmo tempo |
+| Responder Barreiras, 1:100.000, 70 quadros | 15 min somados, 5 min com três agentes ao mesmo tempo | medido |
 | Tokens do agente por carta | 158 a 200 mil | medido |
 | Perguntas e imagens por carta | 24 ou 25 perguntas, 40 ou 41 imagens | contado |
 | Primeira versão, para comparar | 4 a 6 min | medido em 5 cartas |
@@ -117,12 +129,13 @@ O relatório completo está em [exemplo/relatorio.html](exemplo/relatorio.html).
 - As três folhas são da mesma região, do mesmo bioma, da mesma produção e da mesma imagem. O teste não prova que funciona em outros lugares.
 - Erro plantado não é carta velha. Em uma carta desatualizada de verdade, a vegetação que mudou raramente deixa um vão: ela muda de tipo.
 - Os vetores 1:25.000 passaram por edição automática, que pode deslocar símbolos em até cerca de 35 m.
+- Barreiras não tem gabarito: não se sabe qual seria a nota certa.
 - É uma avaliação por versão de folha. Não foi medido quanto a nota varia quando a mesma carta é avaliada duas vezes.
 - Os limites 0,90 e 0,75 não estão calibrados.
 
 ## Teste do programa
 
-A janela foi percorrida do começo ao fim no QGIS 3.34.4 (Qt 5) e no QGIS 4.4.1 (Qt 6), em Linux, com uma folha IBGE 1:25.000 (EDGV 2.1.3) e um servidor que imita a API: chave errada, limite de envio, resposta cortada, resposta lenta, cancelamento, revisão de marca e recálculo. As funções para agente foram testadas nos dois. Falta testar no Windows, com um WMS real, com a API real, pelo complemento MCP e com um zip EDGV 3.0 Topo saído da produção.
+A janela foi percorrida do começo ao fim no QGIS 3.34.4 (Qt 5) e no QGIS 4.4.1 (Qt 6), em Linux, com uma folha IBGE 1:25.000 (EDGV 2.1.3) e um servidor que imita a API: chave errada, limite de envio, resposta cortada, resposta lenta, cancelamento, revisão de marca e recálculo. As funções para agente foram testadas nos dois. A 0.3.1 também foi testada com pasta de saída que já tinha arquivos do usuário, retomada depois de cancelar, GeoPackage falso e texto estranho no tipo de vegetação. Falta testar no Windows, com um WMS real, com a API real, pelo complemento MCP e com um zip EDGV 3.0 Topo saído da produção.
 
 ## Origem dos dados
 

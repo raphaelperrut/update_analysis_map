@@ -2,7 +2,30 @@
 
 > **Não use as versões 0.1.0, 0.2.0 e 0.3.0 com dados reais.** Elas podem apagar pastas suas chamadas `vetores`, `quadros` ou `respostas`, se a pasta de saída for a pasta das cartas, e podem gravar em texto claro, no `tarefa.json`, a senha de um WMS. Se já usou um WMS com senha, apague os `tarefa.json` antes de compartilhar a saída.
 
-## 0.2.0 (27/12/2026)
+## 0.3.1 (27/12/2026)
+
+Primeira versão publicada aqui depois da 0.1.0.
+
+**Segurança**
+
+- O plugin não apaga mais nada em pasta que não criou. Se a pasta já existe e não é dele, para e pede outra.
+- O endereço da imagem, que pode ter senha, não vai mais para o disco.
+- Texto livre da carta não entra mais na pergunta feita à IA.
+- GeoPackage falso, zip grande demais e fórmula na planilha são barrados.
+- A chamada à API não segue redirecionamento.
+
+**Ranking**
+
+- Quando falta na carta um conjunto inteiro que ocupa bastante espaço na imagem, como uma cidade nova, ela ganha o sinal ▲ e sobe para o primeiro grupo do ranking. A nota não muda. Na 0.2.0 esse caso passava despercebido.
+- A ordem é por grupo: a atualizar, olhar com calma, em dia.
+
+As perguntas à IA e o cálculo das notas são os da 0.2.0.
+
+## 0.3.0 (27/12/2026, não publicada)
+
+- Aba **Mapa do Brasil**: notas por folha em quatro escalas, com importação e exportação de GeoJSON e exportação de uma página interativa.
+
+## 0.2.0 (27/12/2026, não publicada)
 
 - **A IA não contorna mais nada.** Para o que falta na carta, ela diz a célula do quadro e uma opção fechada, e o plugin calcula o tamanho.
 - **Conjunto que só aparece na imagem** fica sem nota, como "só na imagem", e fora da média. Corrige o primeiro problema grave da 0.1.0.

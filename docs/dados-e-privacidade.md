@@ -19,18 +19,18 @@ A chave digitada é guardada cifrada no cofre de senhas do QGIS. Não é gravada
 
 ## Antes de compartilhar uma pasta de saída
 
-O `tarefa.json` e o `resultado.json` guardam caminhos do seu computador. Se a imagem for um WMS com senha na conexão, o `tarefa.json` pode guardar essa senha em texto claro. Não compartilhe a pasta sem olhar esses arquivos. O `relatorio.html` e o `ranking.csv` não trazem esses dados.
+O `tarefa.json` e o `resultado.json` guardam caminhos do seu computador. **Saídas feitas com versões anteriores à 0.3.1** podem ter também, em texto claro, a senha de um WMS: apague os `tarefa.json` antigos. O `relatorio.html`, o `ranking.csv`, o `folhas.geojson` e a página do mapa não levam caminhos nem senha, mas levam o nome da carta e da camada de imagem.
 
 ## O que o código faz no computador
 
-Leitura do código da 0.2.0 em 27/12/2026 (feita com IA, em sessão separada da que o escreveu). Não foi encontrado indício de código malicioso:
+O código foi lido com IA, em sessão separada da que o escreveu, sem revisão humana. **Não foi encontrado indício de código malicioso**, o que não é garantia de segurança.
 
-- o único endereço de rede no código é `api.anthropic.com`, e o envio só parte do botão **Avaliar cartas**;
-- não há execução de comandos do sistema nem de código recebido de fora;
-- grava e apaga arquivos só dentro da pasta de saída. Se ela for a pasta das cartas, pode apagar subpastas suas chamadas `quadros`, `respostas` ou `vetores`: use uma pasta vazia;
-- do zip da carta, extrai só GeoPackage e shapefile.
+- O único endereço de rede no código é `api.anthropic.com`, e o envio só parte do botão **Avaliar cartas**.
+- Não há execução de comandos do sistema nem de código recebido de fora.
+- Só apaga arquivos em pastas que ele mesmo criou.
+- Do zip da carta, extrai só GeoPackage e shapefile, com limite de tamanho.
 
-Isso não é garantia de segurança. **No caminho por MCP**, o complemento do QGIS precisa permitir que o agente execute código Python, o que dá a ele o mesmo acesso que o QGIS tem ao computador. Textos de uma carta recebida de terceiros também chegam ao agente: avalie por MCP só cartas de origem conhecida.
+**No caminho por MCP**, o complemento do QGIS precisa permitir que o agente execute código Python, o que dá a ele o mesmo acesso que o QGIS tem ao computador. Ligue o servidor só durante o uso, e avalie só cartas de origem conhecida. A versão indicada está no [guia do agente](../agente/avaliador-de-cartas/LEIA-ME.md).
 
 ## Direitos sobre a imagem
 

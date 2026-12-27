@@ -50,6 +50,15 @@ class Nota(unittest.TestCase):
         self.assertEqual(r["conjuntos"]["V"]["parecer"], "em dia")
         self.assertAlmostEqual(r["nota"], 0.75)
 
+    def test_cidade_nova_e_apontada_pelo_tamanho(self):
+        """Tudo confere, mas a carta 1:100.000 não tem área edificada e a imagem mostra 1.944 ha."""
+        formas, grande = {"drenagem": "linha", "area_edificada": "area"}, {"drenagem": 100.0, "area_edificada": 250.0}
+        rio = nota.nota_componente(300000, [(300000, "confere", 100)], 0)
+        for ha, esperado in ((1944, True), (30, False)):
+            c = {"drenagem": rio, "area_edificada": nota.nota_componente(0, [], ha * 1e4)}
+            self.assertEqual([(x["componente"], x["grande"]) for x in nota.surgiu(c, 100000, formas, grande)],
+                             [("area_edificada", esperado)])
+
 
 if __name__ == "__main__":
     unittest.main()
