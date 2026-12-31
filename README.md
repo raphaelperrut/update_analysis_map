@@ -47,15 +47,12 @@ Linhas são medidas em metros, áreas em metros quadrados e edificações por qu
 
 ## Instalar
 
-O QGIS precisa de um zip que contenha a pasta `aderencia_cartas`. Para gerá-lo a partir deste repositório:
+1. Baixe o arquivo `aderencia_cartas_<versão>.zip` na página da **[versão mais recente](https://github.com/raphaelperrut/update_analysis_map/releases/latest)**, em *Assets*. Não descompacte.
+2. No QGIS, vá em **Complementos > Gerenciar e instalar complementos > Instalar a partir do ZIP** e escolha esse arquivo.
 
-```
-git clone https://github.com/raphaelperrut/update_analysis_map.git
-cd update_analysis_map
-git archive --format=zip -o aderencia_cartas.zip HEAD aderencia_cartas
-```
+> **Não use o botão "Download ZIP" do GitHub nem os arquivos "Source code" da release.** Eles trazem o repositório inteiro, e o QGIS responde `No module named 'update_analysis_map-main/aderencia_cartas'`.
 
-No QGIS, vá em **Complementos > Gerenciar e instalar complementos > Instalar a partir do ZIP**. O passo a passo está em [docs/instalacao-e-uso.md](docs/instalacao-e-uso.md).
+Toda versão nova sai na mesma página. O passo a passo, a atualização e o que fazer se esse erro já apareceu estão em [docs/instalacao-e-uso.md](docs/instalacao-e-uso.md#instalar).
 
 ## Exemplo: Palmas, 1:50.000
 

@@ -74,10 +74,16 @@ São 21. Entre eles estão o exemplo da documentação, a represa nova que zerav
 
 `ferramentas/gera_grade_brasil.py` gera `aderencia_cartas/dados/grade_brasil.json` a partir de dados públicos da ANA e do IBGE. Só é preciso rodar de novo se a articulação mudar. As fontes e o uso estão no começo do arquivo. Precisa do GDAL.
 
-## Gerar o zip
+## Publicar uma versão
 
-```
-git archive --format=zip -o aderencia_cartas.zip HEAD aderencia_cartas
-```
+O zip para instalar fica só na página de [Releases](https://github.com/raphaelperrut/update_analysis_map/releases), nunca dentro do repositório.
 
-O comando empacota o último commit; mudanças não commitadas ficam de fora.
+1. Atualize `version` em `aderencia_cartas/metadata.txt` e o [histórico](../CHANGELOG.md), e leve para o `main`.
+2. Gere o zip a partir do `main`, com o número da versão no nome:
+
+   ```
+   git archive --format=zip -o aderencia_cartas_X.Y.Z.zip HEAD aderencia_cartas
+   ```
+
+   O comando empacota o último commit; mudanças não commitadas ficam de fora.
+3. Crie a release com a tag `vX.Y.Z` sobre o `main`, anexe o zip e marque-a como a mais recente (*latest*). Não a marque como *pre-release*, porque o link do README ignora essas.

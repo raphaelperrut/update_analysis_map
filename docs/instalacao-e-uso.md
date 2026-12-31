@@ -2,15 +2,27 @@
 
 ## Requisitos
 
-- QGIS 3.28 ou mais novo. Testado no 3.34.4 e no 4.4.1, em Linux. **Ainda não testado no Windows.**
+- QGIS 3.28 ou mais novo. Testado no 3.34.4 e no 4.4.1, em Linux. No Windows, com o 4.2.3, a versão 0.3.1 instala e abre; **uma avaliação completa ainda não foi testada lá.**
 - Nenhum pacote Python além dos que vêm com o QGIS.
 - Uma chave da API da Anthropic **ou** um agente de IA que leia imagens e grave arquivos no seu computador.
 
 ## Instalar
 
-1. Gere o zip com `git archive --format=zip -o aderencia_cartas.zip HEAD aderencia_cartas`. O botão "Download ZIP" do GitHub não serve, porque o QGIS espera a pasta do plugin na raiz do arquivo.
-2. No QGIS: **Complementos > Gerenciar e instalar complementos > Instalar a partir do ZIP**.
+1. Baixe o arquivo `aderencia_cartas_<versão>.zip` na página da [versão mais recente](https://github.com/raphaelperrut/update_analysis_map/releases/latest), em *Assets*. Não descompacte.
+2. No QGIS: **Complementos > Gerenciar e instalar complementos > Instalar a partir do ZIP**, e escolha o arquivo.
 3. O plugin aparece no menu Complementos e na barra de ferramentas como **Aderência de Cartas**. Ele é marcado como experimental.
+
+### Atualizar
+
+Baixe o zip da versão nova na mesma página e instale do mesmo jeito, por cima da anterior. Depois reinicie o QGIS. O que mudou em cada versão está no [histórico](../CHANGELOG.md).
+
+### Erro "No module named 'update_analysis_map-main/aderencia_cartas'"
+
+Aparece quando se instala o "Download ZIP" do GitHub ou um dos arquivos "Source code" da release. Eles trazem o repositório inteiro, com o plugin numa subpasta, e o QGIS não o encontra. Para resolver:
+
+1. No QGIS, abra **Configurações > Perfis do usuário > Abrir a pasta do perfil ativo** e feche o QGIS.
+2. Em `python/plugins`, apague a pasta `update_analysis_map-main`.
+3. Abra o QGIS e instale o zip certo, como acima.
 
 ## Aba 1: Cartas e imagem
 
