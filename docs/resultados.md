@@ -2,7 +2,7 @@
 
 27/12/2026.
 
-Perguntas e cálculo da versão 0.2.0, iguais na 0.3.1 e na 0.3.2. A 0.3.1 só mudou a ordem do ranking, os avisos e a segurança; a 0.3.2, a janela e a Caixa de Ferramentas.
+Perguntas e cálculo da versão 0.2.0, iguais até a 0.3.3. A 0.3.1 só mudou a ordem do ranking, os avisos e a segurança; a 0.3.2 e a 0.3.3, a janela e a Caixa de Ferramentas.
 
 ## Como foi feito
 
@@ -135,7 +135,7 @@ O relatório completo está em [exemplo/relatorio.html](exemplo/relatorio.html).
 
 ## Teste do programa
 
-A janela foi percorrida do começo ao fim no QGIS 3.34.4 (Qt 5) e no QGIS 4.4.1 (Qt 6), em Linux, com uma folha IBGE 1:25.000 (EDGV 2.1.3) e um servidor que imita a API: chave errada, limite de envio, resposta cortada, resposta lenta, cancelamento, revisão de marca e recálculo. As funções para agente foram testadas nos dois. A 0.3.1 também foi testada com pasta de saída que já tinha arquivos do usuário, retomada depois de cancelar, GeoPackage falso e texto estranho no tipo de vegetação. Na 0.3.2, a janela foi aberta em telas simuladas de 800 × 600 a 1920 × 1040, e as duas ferramentas do Processamento rodaram com o mesmo servidor que imita a API, nos dois QGIS. No Windows, a 0.3.1 instalou e abriu no QGIS 4.2.3. Falta testar uma avaliação completa lá, com um WMS real, com a API real, pelo complemento MCP e com um zip EDGV 3.0 Topo saído da produção.
+A janela foi percorrida do começo ao fim no QGIS 3.34.4 (Qt 5) e no QGIS 4.4.1 (Qt 6), em Linux, com uma folha IBGE 1:25.000 (EDGV 2.1.3) e um servidor que imita a API: chave errada, limite de envio, resposta cortada, resposta lenta, cancelamento, revisão de marca e recálculo. As funções para agente foram testadas nos dois. A 0.3.1 também foi testada com pasta de saída que já tinha arquivos do usuário, retomada depois de cancelar, GeoPackage falso e texto estranho no tipo de vegetação. Na 0.3.2, a janela foi aberta em telas simuladas de 800 × 600 a 1920 × 1040. Na 0.3.3, o item da Caixa de Ferramentas abriu a janela com as três abas, nos dois QGIS. No Windows, a 0.3.2 instalou e abriu. Falta testar a avaliação completa no Windows, com um WMS real, com a API real, pelo complemento MCP e com um zip EDGV 3.0 Topo saído da produção.
 
 ## Origem dos dados
 

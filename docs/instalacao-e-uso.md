@@ -2,7 +2,7 @@
 
 ## Requisitos
 
-- QGIS 3.28 ou mais novo. Testado no 3.34.4 e no 4.4.1, em Linux. No Windows, com o 4.2.3, a versão 0.3.1 instala e abre; **uma avaliação completa ainda não foi testada lá.**
+- QGIS 3.28 ou mais novo. Testado no 3.34.4 e no 4.4.1, em Linux. No Windows, com o 4.2.3, a versão 0.3.2 instala e abre; **uma avaliação completa ainda não foi testada lá.**
 - Nenhum pacote Python além dos que vêm com o QGIS.
 - O Claude Code no seu computador, sem chave de API, **ou** uma chave da API da Anthropic. A janela também cita o Codex, que ainda não foi testado.
 
@@ -10,7 +10,12 @@
 
 1. Baixe o arquivo `aderencia_cartas_<versão>.zip` na página da [versão mais recente](https://github.com/raphaelperrut/update_analysis_map/releases/latest), em *Assets*. Não descompacte.
 2. No QGIS: **Complementos > Gerenciar e instalar complementos > Instalar a partir do ZIP**, e escolha o arquivo.
-3. O plugin aparece no menu Complementos e na barra de ferramentas como **Aderência de Cartas**. Ele é marcado como experimental.
+3. Abra o plugin, que é marcado como experimental, por um destes caminhos. Todos levam à mesma janela, com três abas:
+   - o ícone na barra de ferramentas;
+   - o menu **Complementos > Aderência de Cartas**;
+   - o item **Aderência de Cartas** na Caixa de Ferramentas de Processamento, com duplo clique.
+
+![Caixa de Ferramentas de Processamento com o item Aderência de Cartas](figuras/caixa_de_ferramentas.png)
 
 ### Atualizar
 
@@ -70,7 +75,7 @@ A decisão é do operador. Para revisar, na janela do plugin:
 
 Os limites de 0,90 e 0,75 também são mudados nesta aba e valem depois de recalcular.
 
-> Clicar em **Calcular notas** ou **Avaliar cartas** na janela, depois da revisão, refaz as marcas a partir das respostas da IA e descarta as suas correções. Pelo Processamento, a carta que você já recalculou mantém as correções.
+> Clicar em **Calcular notas** ou **Avaliar cartas** na janela, depois da revisão, refaz as marcas a partir das respostas da IA e descarta as suas correções.
 
 ## Aba 3: Mapa do Brasil
 
@@ -84,17 +89,6 @@ Os limites de 0,90 e 0,75 também são mudados nesta aba e valem depois de recal
 4. **Exportar HTML interativo** grava uma página só, que abre em qualquer navegador, sem internet.
 
 O mapa fica guardado no perfil do QGIS. **Folha sem cor não foi avaliada, o que não quer dizer que esteja em dia.** Só entram cartas no enquadramento padrão da escala. Duas folhas 1:100.000, com as partes delas nas escalas maiores, e 107 das 559 folhas 1:250.000 aparecem só com o INOM, porque as fontes públicas não confirmam o número MI.
-
-## Pela Caixa de Ferramentas de Processamento
-
-![Caixa de Ferramentas com o grupo Aderência de Cartas e as duas ferramentas](figuras/caixa_de_ferramentas.png)
-
-No grupo **Aderência de Cartas** há duas ferramentas, que também servem para modelos e para processamento em lote:
-
-- **1. Avaliar cartas** pede as mesmas coisas da janela. Com o Claude Code, grava os quadros e mostra o pedido no registro. Com a API, exige a autorização de envio e usa a chave já guardada pela janela. Não há outra confirmação: se o custo estimado passar do teto, que é de US$ 10 e pode ser mudado, nada é enviado.
-- **2. Calcular notas** lê as respostas e grava o relatório, o ranking e o GeoJSON. Se você corrigiu marcas no mapa, salve a edição e marque **Usar as marcas que corrigi no mapa**.
-
-O QGIS fica ocupado enquanto os quadros são desenhados. O mapa do Brasil e a revisão das marcas ficam só na janela.
 
 ## Sem cliques, com um agente
 

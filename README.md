@@ -4,7 +4,7 @@ Plugin do QGIS que compara os vetores de uma ou mais cartas topográficas com um
 
 A nota vai de 0 a 1: **1 é carta em dia, 0 é nada mais coincide**.
 
-> **Versão 0.3.2, experimental.** A nota serve para triagem: os limites não foram calibrados, e o operador deve conferir as marcas antes de decidir. Veja os [limites conhecidos](docs/limites.md).
+> **Versão 0.3.3, experimental.** A nota serve para triagem: os limites não foram calibrados, e o operador deve conferir as marcas antes de decidir. Veja os [limites conhecidos](docs/limites.md).
 
 ![Janela do plugin com as duas folhas de Palmas em ordem de nota: MI 1644-1 com 0,93 e MI 1644-3 com 0,98](docs/figuras/janela_resultado.png)
 
@@ -52,6 +52,8 @@ Linhas são medidas em metros, áreas em metros quadrados e edificações por qu
 
 > **Não use o botão "Download ZIP" do GitHub nem os arquivos "Source code" da release.** Eles trazem o repositório inteiro, e o QGIS responde `No module named 'update_analysis_map-main/aderencia_cartas'`.
 
+O plugin abre pelo ícone na barra, pelo menu Complementos ou pelo item **Aderência de Cartas** na Caixa de Ferramentas de Processamento. Os três levam à mesma janela, com as abas Cartas e imagem, Resultado e Mapa do Brasil.
+
 Toda versão nova sai na mesma página. O passo a passo, a atualização e o que fazer se esse erro já apareceu estão em [docs/instalacao-e-uso.md](docs/instalacao-e-uso.md#instalar).
 
 ## Usar com o Claude Code, sem chave de API
@@ -62,7 +64,7 @@ Toda versão nova sai na mesma página. O passo a passo, a atualização e o que
 2. Abra o Claude Code na pasta de saída e cole o pedido que o plugin mostra. O plugin não abre o Claude sozinho.
 3. Quando ele terminar, volte ao plugin e clique em **Calcular notas**.
 
-Esse caminho não precisa de MCP. Quem tem chave da API da Anthropic pode deixar o plugin enviar os quadros sozinho. As duas etapas também estão na [Caixa de Ferramentas de Processamento](docs/instalacao-e-uso.md#pela-caixa-de-ferramentas-de-processamento) do QGIS.
+Esse caminho não precisa de MCP. Quem tem chave da API da Anthropic pode deixar o plugin enviar os quadros sozinho.
 
 ## Exemplo: Palmas, 1:50.000
 

@@ -14,7 +14,7 @@ class Plugin:
     def initProcessing(self):
         """Chamado também pelo qgis_process, que não tem janela."""
         from .processamento import Provedor
-        self.provedor = Provedor()
+        self.provedor = Provedor(self.abre if self.iface else None)
         QgsApplication.processingRegistry().addProvider(self.provedor)
 
     def initGui(self):

@@ -1,4 +1,4 @@
-# Aderência de Cartas 0.3.2
+# Aderência de Cartas 0.3.3
 
 Plugin do QGIS que compara os vetores de uma ou mais cartas com uma imagem atual e diz quais cartas e quais conjuntos de feições precisam ser atualizados. É uma triagem: olha as feições principais da folha inteira e não extrai feições novas para uso na carta.
 
@@ -15,7 +15,7 @@ Os limites são **provisórios**: foram escolhidos sem calibração com cartas d
 
 ## Como usar
 
-1. Baixe `aderencia_cartas_X.Y.Z.zip` em https://github.com/raphaelperrut/update_analysis_map/releases/latest. O botão "Download ZIP" da página do código **não** instala no QGIS. Instale em Complementos > Gerenciar e instalar complementos > Instalar a partir do ZIP. Testado no QGIS 3.34 e no QGIS 4.4, em Linux. No Windows, a 0.3.1 instalou e abriu no QGIS 4.2.3; a avaliação completa ainda não foi testada lá.
+1. Baixe `aderencia_cartas_X.Y.Z.zip` em https://github.com/raphaelperrut/update_analysis_map/releases/latest. O botão "Download ZIP" da página do código **não** instala no QGIS. Instale em Complementos > Gerenciar e instalar complementos > Instalar a partir do ZIP. Testado no QGIS 3.34 e no QGIS 4.4, em Linux. No Windows, a 0.3.2 instalou e abriu; a avaliação completa ainda não foi testada lá.
 2. **Cartas:** adicione zips, GeoPackages ou shapefiles, um a um ou uma pasta com muitos zips. Aceita EDGV 3.0 (Topo e Orto) e 2.1.3. Confira a escala. O mês e o ano dos vetores são informativos: não entram na nota nem são enviados à IA pela API.
 3. **Imagem:** escolha uma camada já aberta no QGIS, um arquivo local ou um WMS/XYZ.
 4. **Quem confere:** há dois caminhos.
@@ -31,12 +31,7 @@ Os limites são **provisórios**: foram escolhidos sem calibração com cartas d
 5. Escolha uma pasta de saída só para isso. O plugin não mexe em pasta que não criou. No fim, a aba Resultado mostra o ranking, das que mais precisam de atualização para as que menos precisam, e a pasta de saída recebe `relatorio.html` e `ranking.csv`.
 6. Para corrigir a IA, carregue as marcas no mapa, edite, salve e clique em Recalcular.
 
-**Pela Caixa de Ferramentas de Processamento**, no grupo Aderência de Cartas:
-
-- *1. Avaliar cartas* pede as mesmas coisas da janela. Com o Claude Code, grava os quadros e mostra o pedido no registro. Com a API, exige a autorização de envio, usa a chave já guardada pela janela e não envia nada se o custo estimado passar do teto (US$ 10, que você pode mudar). No fim, grava o relatório.
-- *2. Calcular notas* lê as respostas na pasta de saída e grava `relatorio.html`, `ranking.csv` e `folhas.geojson`. Se você corrigiu marcas no mapa, salve e marque "Usar as marcas que corrigi no mapa".
-
-Serve também para modelos e para processamento em lote. O QGIS fica ocupado enquanto a ferramenta desenha os quadros. O mapa do Brasil e a revisão das marcas continuam só na janela.
+**Para abrir o plugin:** use o ícone na barra, o menu Complementos > Aderência de Cartas ou o item Aderência de Cartas na Caixa de Ferramentas de Processamento. Os três abrem a mesma janela, com as abas Cartas e imagem, Resultado e Mapa do Brasil.
 
 **Sem cliques, por um agente ligado ao QGIS (MCP):** o módulo `aderencia_cartas.api` tem as funções `preparar`, `pendentes`, `pergunta`, `responder` e `calcular`. Exemplo no começo de `api.py`. Nenhuma delas altera a carta.
 
