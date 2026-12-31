@@ -135,7 +135,7 @@ O relatório completo está em [exemplo/relatorio.html](exemplo/relatorio.html).
 
 ## Teste do programa
 
-A janela foi percorrida do começo ao fim no QGIS 3.34.4 (Qt 5) e no QGIS 4.4.1 (Qt 6), em Linux, com uma folha IBGE 1:25.000 (EDGV 2.1.3) e um servidor que imita a API: chave errada, limite de envio, resposta cortada, resposta lenta, cancelamento, revisão de marca e recálculo. As funções para agente foram testadas nos dois. A 0.3.1 também foi testada com pasta de saída que já tinha arquivos do usuário, retomada depois de cancelar, GeoPackage falso e texto estranho no tipo de vegetação. Falta testar no Windows, com um WMS real, com a API real, pelo complemento MCP e com um zip EDGV 3.0 Topo saído da produção.
+A janela foi percorrida do começo ao fim no QGIS 3.34.4 (Qt 5) e no QGIS 4.4.1 (Qt 6), em Linux, com uma folha IBGE 1:25.000 (EDGV 2.1.3) e um servidor que imita a API: chave errada, limite de envio, resposta cortada, resposta lenta, cancelamento, revisão de marca e recálculo. As funções para agente foram testadas nos dois. A 0.3.1 também foi testada com pasta de saída que já tinha arquivos do usuário, retomada depois de cancelar, GeoPackage falso e texto estranho no tipo de vegetação. No Windows, a 0.3.1 instala e abre no QGIS 4.2.3. Falta testar uma avaliação completa lá, com um WMS real, com a API real, pelo complemento MCP e com um zip EDGV 3.0 Topo saído da produção.
 
 ## Origem dos dados
 

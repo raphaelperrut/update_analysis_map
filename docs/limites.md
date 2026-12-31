@@ -24,7 +24,7 @@
 
 ## Ainda não testado
 
-- Windows
+- Avaliação completa no Windows
 - API da Anthropic de verdade (só um servidor que a imita)
 - WMS real
 - Zip EDGV 3.0 Topo saído da produção

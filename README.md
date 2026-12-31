@@ -89,7 +89,7 @@ A nota caiu quando a carta piorou. **Isso vale para uma região, uma produção 
 
 Uma carta antiga, Barreiras (BA), 1:100.000, de 1978, teve **0,40 ▲**, sem gabarito para dizer qual seria a nota certa. Detalhes em [docs/resultados.md](docs/resultados.md).
 
-Falta testar no Windows, com a API de verdade, com um WMS real e pelo caminho do agente via MCP.
+Falta testar uma avaliação completa no Windows, com a API de verdade, com um WMS real e pelo caminho do agente via MCP.
 
 ## Antes de usar com dados não públicos
 
