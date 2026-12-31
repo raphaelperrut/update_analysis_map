@@ -60,9 +60,13 @@ def prepara(caminho, nome, escala, data_vetores, imagem, data_imagem, saida, ava
         if t.get("assinatura") in (assinatura, antiga):
             t.update(assinatura=assinatura, data_vetores=data_vetores, data_imagem=data_imagem)
             _grava(arq, t)
+            _escreve_instrucoes(pasta, t)  # só com os quadros que ainda faltam
             return t
     elif os.path.isdir(pasta) and os.listdir(pasta) and not os.path.exists(os.path.join(pasta, MARCADOR)):
         raise leitura.ErroCarta(f"a pasta {pasta} já existe e não foi criada pelo plugin; escolha outra pasta de saída")
+    # o resultado antigo é de outra carta ou de outra imagem
+    if os.path.exists(os.path.join(pasta, "resultado.json")):
+        os.remove(os.path.join(pasta, "resultado.json"))
     for sub in ("quadros", "respostas"):
         shutil.rmtree(os.path.join(pasta, sub), ignore_errors=True)
         os.makedirs(os.path.join(pasta, sub))
@@ -107,6 +111,22 @@ def _marca_de_tempo(caminho):
     if os.path.isdir(caminho):
         return max((os.path.getmtime(a) for a in leitura._arquivos(caminho)), default=0)
     return os.path.getmtime(caminho)
+
+
+def escreve_roteiro(saida, instrucoes):
+    """Um arquivo só, na pasta de saída, que aponta para as instruções de cada carta."""
+    arq = os.path.join(saida, "INSTRUCOES.md")
+    with open(arq, "w", encoding="utf-8") as f:
+        f.write("# Cartas a conferir\n\nSiga as instruções de cada carta, uma por vez:\n\n"
+                + "".join(f"- `{x}`\n" for x in instrucoes))
+    return arq
+
+
+def pedido(roteiro):
+    """O que o operador cola no Claude Code ou no Codex."""
+    return (f'Leia o arquivo "{os.path.normpath(roteiro)}" e siga as instruções de cada carta, uma por vez, até responder '
+            "todos os quadros. Abra todas as imagens de cada quadro antes de responder. Grave só os arquivos da pasta "
+            "respostas de cada carta e não altere mais nada. No fim, diga quantos quadros ficaram sem resposta.")
 
 
 def _escreve_instrucoes(pasta, t):
@@ -337,6 +357,13 @@ def recalcula(pasta, limites=(K.LIMITE_NAO_ATUALIZAR, K.LIMITE_ATUALIZAR)):
                 lista.append(d)
     return _fecha(pasta, t, marcas, novas, antes["avisos"], antes["faltam"], antes["deslocamentos"], antes["uso"],
                   limites, revisado=True)
+
+
+def tem_revisao(pasta, qualquer=False):
+    """Se a nota deve sair de marcas.gpkg: o operador já recalculou a carta ou, com qualquer, basta haver marcas."""
+    arq = os.path.join(pasta, "resultado.json")
+    return (os.path.exists(arq) and os.path.exists(os.path.join(pasta, "marcas.gpkg"))
+            and (qualquer or bool(_le(arq).get("revisado"))))
 
 
 def _fecha(pasta, t, marcas, novas, avisos, faltam, desloc, uso, limites, revisado=False):

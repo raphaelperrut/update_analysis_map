@@ -62,6 +62,7 @@ A nota não mede essa falta. Para uma cidade nova não passar despercebida, a ca
 | Estrada, ferrovia, drenagem | 100 mm | 5 km | 10 km |
 | Massa d'água | 160 mm² | 40 ha | 160 ha |
 | Área edificada | 250 mm² | 62 ha | 250 ha |
+| Vegetação | 400 mm² | 100 ha | 400 ha |
 | Edificação | 10 construções | 10 | 10 |
 
 Esses tamanhos também são provisórios.

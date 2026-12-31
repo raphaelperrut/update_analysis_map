@@ -14,6 +14,16 @@ EM_PARALELO = 4
 TENTATIVAS = 4
 ESPERA_MAXIMA_MS = 600000
 CHAVE = "aderencia_cartas/chave_anthropic"
+# US$ por milhão de tokens (entrada, saída), tabela da Anthropic de dezembro de 2026
+PRECO = {"claude-opus-5-6": (4.0, 20.0), "claude-sonnet-5-6": (2.0, 10.0)}
+TOKENS_IMAGEM, TOKENS_TEXTO, TOKENS_SAIDA = 2916, 2800, 3000  # por imagem; por pergunta; por resposta (suposto)
+
+
+def custo_estimado(itens, modelo):
+    """US$ para enviar itens, a mesma lista que a Fila recebe."""
+    im = sum(2 if q["tipo"] == "quadro" else 1 for _, _, q in itens)
+    pe, ps = PRECO[modelo]
+    return ((im * TOKENS_IMAGEM + len(itens) * TOKENS_TEXTO) * pe + len(itens) * TOKENS_SAIDA * ps) / 1e6
 
 
 def le_chave():
