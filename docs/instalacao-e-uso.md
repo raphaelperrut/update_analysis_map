@@ -29,6 +29,8 @@ Aparece quando se instala o "Download ZIP" do GitHub ou um dos arquivos "Source 
 2. Em `python/plugins`, apague a pasta `update_analysis_map-main`.
 3. Abra o QGIS e instale o zip certo, como acima.
 
+A lista completa, com a função de cada botão e campo, está no [README](../README.md#para-que-serve-cada-opção).
+
 ## Aba 1: Cartas e imagem
 
 ![Aba Cartas e imagem com as duas folhas de Palmas, a camada CBERS-4A e o Claude Code escolhido](figuras/janela_cartas_e_imagem.png)

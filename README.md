@@ -66,6 +66,83 @@ Toda versão nova sai na mesma página. O passo a passo, a atualização e o que
 
 Esse caminho não precisa de MCP. Quem tem chave da API da Anthropic pode deixar o plugin enviar os quadros sozinho.
 
+## Para que serve cada opção
+
+A janela tem três abas. A primeira prepara a avaliação, a segunda mostra o resultado e a terceira reúne as notas no mapa do Brasil.
+
+### Aba 1: Cartas e imagem
+
+**Cartas (vetores antigos)**
+
+| Opção | Para que serve |
+|---|---|
+| **Adicionar cartas…** | Inclui arquivos `.zip`, `.gpkg` ou `.shp`. Vários `.shp` da mesma pasta entram como uma carta só. |
+| **Adicionar pasta…** | Inclui um lote de uma vez: cada zip, cada GeoPackage e cada subpasta com shapefiles vira uma carta. |
+| **Remover** | Tira da lista as linhas selecionadas. Não apaga nada do disco. |
+| **Escala das próximas** | É um atalho: define a escala com que as **próximas** cartas adicionadas entram na lista. Em um lote de 30 cartas 1:25.000, você escolhe a escala uma vez, em vez de mudar 30 linhas. Não altera as cartas que já estão na lista. |
+| Coluna **Escala** | É a que vale na avaliação de cada carta. Define o tamanho mínimo das feições conferidas e o tamanho dos quadros. Se a moldura da carta indicar outra escala, o plugin avisa. |
+| Coluna **Mês/ano dos vetores** | É opcional e **não muda a nota**. Aparece no relatório. Com a data da imagem, serve para marcar como "investigar" a carta de até 5 anos com nota baixa. Aceita `03/1978`, `1978-03` ou `1978`. |
+| Coluna **Situação** | Mostra o andamento de cada carta, os quadros que faltam e os erros de leitura. |
+
+**Imagem atual**
+
+| Opção | Para que serve |
+|---|---|
+| **Camada do QGIS** | Escolhe uma imagem já aberta no projeto. |
+| **Arquivo local…** | Abre uma imagem do computador, como TIFF, VRT, JP2 ou ECW, e já a seleciona. |
+| **WMS ou XYZ…** | Abre a janela do próprio QGIS, com as conexões que você já tem. A camada que você adicionar é selecionada sozinha. |
+| **Mês/ano da imagem** | É opcional e não muda a nota. Tem o mesmo uso da data dos vetores. |
+
+**Quem confere**
+
+| Opção | Para que serve |
+|---|---|
+| **Claude Code ou Codex, aberto por mim** | O plugin prepara as imagens e mostra um pedido para você colar no programa. Não usa chave de API. |
+| **API da Anthropic, com a minha chave** | O plugin envia os quadros sozinho, e o uso é cobrado na sua conta da API. As três opções abaixo só aparecem neste caso. |
+| **Chave** | A chave da API. Fica cifrada no cofre do QGIS. Depois da primeira vez, deixe em branco para usar a que está guardada. |
+| **Modelo** | O modelo do Claude que responde. O primeiro da lista, Opus, é o padrão. O Sonnet custa metade por token, na tabela de dezembro de 2026. Nenhum dos dois foi testado ainda com a API de verdade. |
+| **Autorizo o envio** | Confirma que você sabe que os recortes da imagem, com os vetores, saem do computador. Sem marcar, nada é enviado pela API. |
+
+**Pasta de saída e botões de baixo**
+
+| Opção | Para que serve |
+|---|---|
+| **Pasta de saída** | Guarda os quadros, as respostas e o relatório. Use uma pasta só para isso. |
+| **Preparar quadros** | Aparece no caminho do Claude Code. Desenha as imagens e mostra o pedido. Se todas as respostas já estiverem na pasta, calcula as notas direto. |
+| **Avaliar cartas** | É o mesmo botão, no caminho da API. Desenha as imagens, mostra o custo estimado, pede confirmação, envia e calcula as notas. |
+| **Calcular notas** | Lê as respostas gravadas na pasta de saída e calcula as notas, mesmo que falte alguma resposta. **Descarta as correções** que você tiver feito nas marcas; para mantê-las, use *Recalcular após revisão*. |
+| **Parar** | Interrompe o trabalho. O que ficou pronto é aproveitado na próxima vez. |
+
+### Aba 2: Resultado
+
+| Opção | Para que serve |
+|---|---|
+| **Tabela** | Traz as cartas em ordem de prioridade, a nota de cada conjunto e o que fazer. |
+| **Em dia a partir de** | Nota a partir da qual a carta ou o conjunto fica verde. O padrão é 0,90. |
+| **Atualizar abaixo de** | Nota abaixo da qual fica vermelho. O padrão é 0,75. Entre os dois limites, fica amarelo. Mudar os limites troca as cores e a ordem, não a nota. |
+| **Abrir relatório** | Abre o `relatorio.html` no navegador. |
+| **Carregar marcas no mapa** | Põe no QGIS as marcas das cartas selecionadas na tabela, para você conferir e corrigir o que a IA respondeu. |
+| **Recalcular após revisão** | Refaz as notas com as suas correções e aplica os limites novos. Salve a edição das camadas antes. |
+
+As notas são calculadas para as cartas que estão na lista da aba 1. Se você fechou o QGIS, adicione as mesmas cartas e escolha a mesma pasta de saída antes de calcular.
+
+### Aba 3: Mapa do Brasil
+
+| Opção | Para que serve |
+|---|---|
+| **Escala** | Troca a grade de folhas: 1:25.000, 1:50.000, 1:100.000 ou 1:250.000. Cada escala tem as suas notas. |
+| **Mostrar** | Escolhe o que colore o mapa: a nota geral ou um conjunto, como hidrografia. |
+| **+** e **−** | Aproximam e afastam. A roda do mouse faz o mesmo, e arrastar move o mapa. |
+| **Brasil inteiro** | Volta a mostrar o país todo. |
+| **Folhas avaliadas** | Aproxima das folhas que já têm nota na escala escolhida. |
+| **Mouse sobre a folha** | Mostra as notas dela em um balão. Clique para fixá-las no painel ao lado. |
+| **Tirar esta folha do mapa** | Remove as notas da folha fixada, só do mapa. Os arquivos da avaliação continuam na pasta de saída. |
+| **Importar GeoJSON…** | Traz para o mapa o `folhas.geojson` que a avaliação grava na pasta de saída, ou um compilado de outro computador. As notas **não entram no mapa sozinhas**. Se a folha já tiver outros dados, o plugin pergunta se deve substituir. |
+| **Exportar GeoJSON compilado…** | Grava um arquivo por escala, com todas as folhas do mapa, para juntar ou enviar a outra pessoa. |
+| **Exportar HTML interativo…** | Grava uma página com as quatro escalas, que abre em qualquer navegador, sem internet e sem QGIS. |
+
+O passo a passo completo, com a correção das marcas, está em [docs/instalacao-e-uso.md](docs/instalacao-e-uso.md).
+
 ## Exemplo: Palmas, 1:50.000
 
 | Carta | Nota | Vias | Hidrografia | Área edificada | Edificação | Vegetação | O que fazer |
