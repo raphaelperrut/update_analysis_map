@@ -8,7 +8,7 @@ Python puro, sobre a API do QGIS (PyQGIS), sem pacotes externos. Funciona com Qt
 |---|---|
 | `plugin.py` | entrada do plugin: menu, botão e Processamento |
 | `dialogo.py` | janela: cartas, imagem, IA e resultado |
-| `processamento.py` | as duas ferramentas da Caixa de Ferramentas de Processamento |
+| `processamento.py` | item da Caixa de Ferramentas de Processamento, que abre a janela |
 | `api.py` | funções para um agente usar o plugin sem cliques |
 | `motor.py` | sequência de trabalho: prepara a carta, guarda respostas, calcula e recalcula |
 | `leitura.py` | abre GeoPackage, shapefile, pasta ou zip; acha a moldura; recorta e projeta para UTM |

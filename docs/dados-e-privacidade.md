@@ -11,9 +11,7 @@ Pela API **não** são enviados o arquivo da carta, o nome dela, as coordenadas,
 
 Se a imagem atual for um WMS ou XYZ, o servidor dela também recebe os pedidos das áreas das cartas.
 
-**O modelo padrão, Claude Opus 5.6, exige que a Anthropic retenha os dados por 30 dias.** Não use material restrito ou não público sem autorização. Pela API, o envio só começa depois de marcar a autorização. Na janela, é preciso ainda confirmar o número de perguntas e o custo; na Caixa de Ferramentas, vale o teto de custo escolhido. O teto é comparado com o custo **estimado**, e o valor cobrado pode passar dele.
-
-O QGIS costuma guardar no histórico os parâmetros das ferramentas de Processamento. Se o endereço do WMS tiver senha, ela pode ficar lá; isso não foi testado. Prefira a autenticação guardada no cofre do QGIS.
+**O modelo padrão, Claude Opus 5.6, exige que a Anthropic retenha os dados por 30 dias.** Não use material restrito ou não público sem autorização. Pela API, o envio só começa depois de marcar a autorização. É preciso ainda confirmar o número de perguntas e o custo **estimado**; o valor cobrado pode ser maior.
 
 ## Chave da API
 
@@ -27,7 +25,7 @@ O `tarefa.json` e o `resultado.json` guardam caminhos do seu computador. **Saíd
 
 O código foi lido com IA, em sessão separada da que o escreveu, sem revisão humana. **Não foi encontrado indício de código malicioso**, o que não é garantia de segurança.
 
-- O único endereço de rede no código é `api.anthropic.com`, e o envio só parte de **Avaliar cartas**, na janela ou na Caixa de Ferramentas, com a autorização marcada.
+- O único endereço de rede no código é `api.anthropic.com`, e o envio só parte de **Avaliar cartas** com a autorização marcada.
 - Não há execução de comandos do sistema nem de código recebido de fora.
 - Só apaga arquivos em pastas que ele mesmo criou.
 - Do zip da carta, extrai só GeoPackage e shapefile, com limite de tamanho.
