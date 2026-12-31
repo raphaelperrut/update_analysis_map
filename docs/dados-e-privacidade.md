@@ -11,7 +11,9 @@ Pela API **não** são enviados o arquivo da carta, o nome dela, as coordenadas,
 
 Se a imagem atual for um WMS ou XYZ, o servidor dela também recebe os pedidos das áreas das cartas.
 
-**O modelo padrão, Claude Opus 5.6, exige que a Anthropic retenha os dados por 30 dias.** Não use material restrito ou não público sem autorização. Pela API, o envio só começa depois de marcar a autorização. Na janela, é preciso ainda confirmar o número de perguntas e o custo; na Caixa de Ferramentas, vale o teto de custo escolhido.
+**O modelo padrão, Claude Opus 5.6, exige que a Anthropic retenha os dados por 30 dias.** Não use material restrito ou não público sem autorização. Pela API, o envio só começa depois de marcar a autorização. Na janela, é preciso ainda confirmar o número de perguntas e o custo; na Caixa de Ferramentas, vale o teto de custo escolhido. O teto é comparado com o custo **estimado**, e o valor cobrado pode passar dele.
+
+O QGIS costuma guardar no histórico os parâmetros das ferramentas de Processamento. Se o endereço do WMS tiver senha, ela pode ficar lá; isso não foi testado. Prefira a autenticação guardada no cofre do QGIS.
 
 ## Chave da API
 

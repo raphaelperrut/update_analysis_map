@@ -22,6 +22,10 @@
 - Não foi medido quanto a nota varia quando a mesma carta é avaliada duas vezes.
 - A nota não é convertida em anos até a próxima atualização.
 
+## Problemas da versão 0.3.2
+
+- **Na Caixa de Ferramentas, cancelar pode não impedir o envio à API.** Acontece se você cancelar enquanto o último quadro é desenhado. Só vale com a autorização marcada e dentro do teto. Pela janela, há uma confirmação antes de enviar.
+
 ## Ainda não testado
 
 - Avaliação completa no Windows
