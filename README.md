@@ -4,7 +4,7 @@ Plugin do QGIS que compara os vetores de uma ou mais cartas topográficas com um
 
 A nota vai de 0 a 1: **1 é carta em dia, 0 é nada mais coincide**.
 
-> **Versão 0.3.1, experimental.** A nota serve para triagem: os limites não foram calibrados, e o operador deve conferir as marcas antes de decidir. Veja os [limites conhecidos](docs/limites.md).
+> **Versão 0.3.2, experimental.** A nota serve para triagem: os limites não foram calibrados, e o operador deve conferir as marcas antes de decidir. Veja os [limites conhecidos](docs/limites.md).
 
 ![Janela do plugin com as duas folhas de Palmas em ordem de nota: MI 1644-1 com 0,93 e MI 1644-3 com 0,98](docs/figuras/janela_resultado.png)
 
@@ -53,6 +53,16 @@ Linhas são medidas em metros, áreas em metros quadrados e edificações por qu
 > **Não use o botão "Download ZIP" do GitHub nem os arquivos "Source code" da release.** Eles trazem o repositório inteiro, e o QGIS responde `No module named 'update_analysis_map-main/aderencia_cartas'`.
 
 Toda versão nova sai na mesma página. O passo a passo, a atualização e o que fazer se esse erro já apareceu estão em [docs/instalacao-e-uso.md](docs/instalacao-e-uso.md#instalar).
+
+## Usar com o Claude Code, sem chave de API
+
+![Aba Cartas e imagem, com as duas folhas de Palmas, a imagem CBERS-4A e o Claude Code escolhido em "Quem confere"](docs/figuras/janela_cartas_e_imagem.png)
+
+1. Inclua as cartas, escolha a imagem e a pasta de saída e clique em **Preparar quadros**.
+2. Abra o Claude Code na pasta de saída e cole o pedido que o plugin mostra. O plugin não abre o Claude sozinho.
+3. Quando ele terminar, volte ao plugin e clique em **Calcular notas**.
+
+Esse caminho não precisa de MCP. Quem tem chave da API da Anthropic pode deixar o plugin enviar os quadros sozinho. As duas etapas também estão na [Caixa de Ferramentas de Processamento](docs/instalacao-e-uso.md#pela-caixa-de-ferramentas-de-processamento) do QGIS.
 
 ## Exemplo: Palmas, 1:50.000
 
@@ -117,7 +127,6 @@ As figuras e o relatório de exemplo não são código e têm licença própria:
 - **Vetores:** folhas MI 1644-1 e MI 1644-3, 1:50.000, generalizadas de cartas 1:25.000 da Diretoria de Serviço Geográfico (DSG), com imagem de 07/2025. CC BY-SA 4.0.
 - **Imagem:** CBERS-4A, sensor WPM, cena CBERS_4A_WPM_20250907_208_126_L4, de 07/09/2025. Crédito: INPE. [CC BY-SA 3.0](https://registry.opendata.aws/cbers/). Fusão de 2 m e ajuste de cores feitos neste projeto.
 - **Figuras que combinam os dois** (`docs/figuras/`) e o **relatório de exemplo** (`docs/exemplo/`): CC BY-SA 4.0.
-
 - **Grade e limites do mapa do Brasil** (`aderencia_cartas/dados/grade_brasil.json`): articulação 1:100.000 da ANA; Mapa Índice Digital 2021 e malhas territoriais do IBGE. Gerada por `ferramentas/gera_grade_brasil.py`.
 
 Nenhum arquivo de vetor das cartas e nenhuma imagem original são distribuídos aqui.

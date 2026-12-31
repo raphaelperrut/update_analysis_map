@@ -80,6 +80,9 @@ def camadas(caminho, pasta_temporaria):
             fontes = sorted({s.name() for s in subs})
             fontes = [(n, f"{arq}|layername={n}") for n in fontes]
         else:
+            with open(arq, "rb") as f:
+                if f.read(4) != b"\x00\x00\x27\x0a":
+                    raise ErroCarta(f"{os.path.basename(arq)} não é um shapefile")
             fontes = [(os.path.splitext(os.path.basename(arq))[0], arq)]
         for nome, uri in fontes:
             tab, geo = classes.nome_tabela(nome)

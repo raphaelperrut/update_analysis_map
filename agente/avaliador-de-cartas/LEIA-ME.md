@@ -4,7 +4,7 @@ São duas peças. O **plugin** Aderência de Cartas fica no QGIS, desenha os qua
 
 ## Instalar, uma vez só
 
-1. **Plugin:** no QGIS, Complementos > Gerenciar e instalar complementos > Instalar a partir do ZIP, e escolha o zip do plugin.
+1. **Plugin:** baixe `aderencia_cartas_X.Y.Z.zip` em https://github.com/raphaelperrut/update_analysis_map/releases/latest (o "Download ZIP" da página do código não instala). No QGIS, Complementos > Gerenciar e instalar complementos > Instalar a partir do ZIP, e escolha esse arquivo.
 2. **Ligação entre o Claude e o QGIS:** um complemento MCP do QGIS com uma ferramenta que execute código Python, com o servidor ligado. Um que serve é o QGIS MCP, de nkarasiak. A versão 0.16.4 foi lida em 27/12/2026, sem indício de código malicioso encontrado. Ela executa código Python no QGIS: ligue o servidor só durante o uso. Baixe pela tag: https://github.com/nkarasiak/qgis-mcp/archive/refs/tags/v0.16.4.zip. Não use `pip install qgis-mcp` nem `uvx qgis-mcp`: no PyPI esse nome é de outro autor.
 3. **Agente:** descompacte esta pasta. No Claude Code, abra a pasta ou copie-a para `.claude/skills/`.
 

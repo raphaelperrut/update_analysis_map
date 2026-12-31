@@ -1,14 +1,15 @@
 """Janela do plugin: cartas, imagem, IA e resultado."""
+import html
 import os
 
 from qgis.core import QgsMapLayerProxyModel, QgsProject, QgsRasterLayer, QgsSettings, QgsVectorLayer
 from qgis.gui import QgsFileWidget, QgsMapLayerComboBox, QgsPasswordLineEdit
-from qgis.PyQt.QtCore import Qt, QUrl
+from qgis.PyQt.QtCore import QEvent, QObject, Qt, QTimer, QUrl
 from qgis.PyQt.QtGui import QColor, QDesktopServices
 from qgis.PyQt.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComboBox, QDialog, QDoubleSpinBox,
                                  QFileDialog, QFormLayout, QGroupBox, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QMessageBox,
-                                 QProgressBar, QPushButton, QRadioButton, QTableWidget, QTableWidgetItem, QTabWidget,
-                                 QVBoxLayout, QWidget)
+                                 QPlainTextEdit, QProgressBar, QPushButton, QRadioButton, QScrollArea, QTableWidget, QTableWidgetItem,
+                                 QTabWidget, QVBoxLayout, QWidget)
 
 from . import classes as K
 from . import envio, folhas, ia, leitura, mapa_brasil, motor, nota, relatorio
@@ -16,9 +17,60 @@ from . import envio, folhas, ia, leitura, mapa_brasil, motor, nota, relatorio
 GUARDA = "aderencia_cartas/"
 ESCALAS = [25000, 50000, 100000, 250000]
 COL_CARTA, COL_ESCALA, COL_DATA, COL_ESTADO = range(4)
-# US$ por milhão de tokens (entrada, saída), tabela da Anthropic de dezembro de 2026
-PRECO = {"claude-opus-5-6": (4.0, 20.0), "claude-sonnet-5-6": (2.0, 10.0)}
-TOKENS_IMAGEM, TOKENS_TEXTO, TOKENS_SAIDA = 2916, 2800, 3000  # por imagem; por pergunta; por resposta (suposto)
+
+
+class _RodaNaoMuda(QObject):
+    """A roda do mouse rola a aba em vez de trocar, sem querer, a escala ou um limite."""
+
+    def eventFilter(self, obj, ev):
+        if ev.type() == QEvent.Type.Wheel and not obj.hasFocus():
+            ev.ignore()
+            return True
+        return False
+
+
+def _rolavel(w):
+    """Aba com barra de rolagem, para a janela caber em qualquer tela."""
+    r = QScrollArea()
+    r.setWidgetResizable(True)
+    r.setFrameShape(QScrollArea.Shape.NoFrame)
+    r.setWidget(w)
+    return r
+
+
+class Pedido(QDialog):
+    """O texto que o operador cola no Claude Code ou no Codex."""
+
+    def __init__(self, pai, texto, pasta, n):
+        super().__init__(pai)
+        self.setWindowTitle("Quadros prontos: agora é com o Claude")
+        v = QVBoxLayout(self)
+        t = QLabel(f"<b>{n} quadros esperam resposta.</b><br><br>1. Abra o Claude Code nesta pasta, para ele poder ler e "
+                   f"gravar nela:<br><code>{html.escape(os.path.normpath(pasta))}</code><br><br>"
+                   "2. Copie o pedido abaixo e cole no Claude Code:")
+        t.setWordWrap(True)
+        t.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        v.addWidget(t)
+        self.texto = QPlainTextEdit(texto)
+        self.texto.setReadOnly(True)
+        v.addWidget(self.texto, 1)
+        t = QLabel("3. Quando ele terminar, volte ao plugin e clique em <b>Calcular notas</b>.")
+        t.setWordWrap(True)
+        v.addWidget(t)
+        h = QHBoxLayout()
+        h.addStretch(1)
+        self.b_copia = QPushButton("Copiar pedido")
+        self.b_copia.clicked.connect(self._copia)
+        b = QPushButton("Fechar")
+        b.clicked.connect(self.accept)
+        h.addWidget(self.b_copia)
+        h.addWidget(b)
+        v.addLayout(h)
+        self.resize(560, 330)
+
+    def _copia(self):
+        QApplication.clipboard().setText(self.texto.toPlainText())
+        self.b_copia.setText("Copiado")
 
 
 class Janela(QDialog):
@@ -26,17 +78,20 @@ class Janela(QDialog):
         super().__init__(iface.mainWindow() if iface else None)
         self.iface = iface
         self.fila = None
-        self.cancelar = self.ocupada = False
+        self.cancelar = self.ocupada = self.ja_abriu = False
         self.resultados = []
         self.setWindowTitle("Aderência de Cartas")
-        self.resize(900, 640)
+        self.setWindowFlag(Qt.WindowType.WindowMaximizeButtonHint, True)
+        self.setSizeGripEnabled(True)
+        self.resize(900, 700)
+        self.roda = _RodaNaoMuda(self)
         self.abas = QTabWidget()
-        self.abas.addTab(self._aba_dados(), "1. Cartas e imagem")
-        self.abas.addTab(self._aba_resultado(), "2. Resultado")
-        self.abas.addTab(mapa_brasil.Aba(self), "3. Mapa do Brasil")
+        self.abas.addTab(_rolavel(self._aba_dados()), "1. Cartas e imagem")
+        self.abas.addTab(_rolavel(self._aba_resultado()), "2. Resultado")
+        self.abas.addTab(_rolavel(mapa_brasil.Aba(self)), "3. Mapa do Brasil")
         self.barra = QProgressBar()
         self.barra.setValue(0)
-        self.estado = QLabel("Inclua as cartas, escolha a imagem e clique em Avaliar.")
+        self.estado = QLabel()
         self.estado.setWordWrap(True)
         self.b_avaliar = QPushButton("Avaliar cartas")
         self.b_avaliar.setDefault(True)
@@ -55,7 +110,36 @@ class Janela(QDialog):
         v.addWidget(self.abas, 1)
         v.addWidget(self.estado)
         v.addLayout(linha)
+        for w in (self.escala, self.imagem, self.modelo, self.lim_dia, self.lim_atu):
+            self._sem_roda(w)
         self._modo()
+
+    def _sem_roda(self, w):
+        w.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        w.installEventFilter(self.roda)
+
+    def showEvent(self, ev):
+        super().showEvent(ev)
+        if not ev.spontaneous():
+            # o tamanho da moldura só é conhecido depois que o sistema desenha a janela
+            QTimer.singleShot(0, self._cabe_na_tela)
+
+    def _cabe_na_tela(self):
+        """Encolhe e move a janela até ela aparecer inteira, com a barra de título, na tela em que está."""
+        if self.isMaximized() or self.isFullScreen():
+            return
+        pai = self.parentWidget()
+        tela = (pai or self).screen().availableGeometry()
+        moldura = self.frameGeometry().size() - self.size()
+        limite = tela.size() - moldura
+        if not self.ja_abriu:  # na primeira vez deixa uma folga, para dar para arrastar
+            self.ja_abriu, limite = True, limite * 0.9
+        self.resize(self.size().boundedTo(limite))
+        q = self.frameGeometry()
+        x = max(tela.left(), min(q.left(), tela.right() + 1 - q.width()))
+        y = max(tela.top(), min(q.top(), tela.bottom() + 1 - q.height()))
+        if (x, y) != (q.left(), q.top()):
+            self.move(x, y)
 
     # ------------------------------------------------------------- montagem
 
@@ -71,6 +155,7 @@ class Janela(QDialog):
         cab.setSectionResizeMode(COL_ESTADO, QHeaderView.ResizeMode.Stretch)
         self.tab.setColumnWidth(COL_DATA, 150)
         self.tab.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        self.tab.setMinimumHeight(130)
         gv.addWidget(self.tab)
         h = QHBoxLayout()
         self.escala = QComboBox()
@@ -112,29 +197,42 @@ class Janela(QDialog):
         fo.addRow("Mês/ano da imagem:", self.data_img)
         v.addWidget(g)
 
-        g = QGroupBox("IA que confere")
-        fo = QFormLayout(g)
-        self.r_api = QRadioButton("API da Anthropic, com a minha chave")
-        self.r_agente = QRadioButton("Agente já conectado a este computador (lê e grava na pasta de saída)")
+        g = QGroupBox("Quem confere")
+        gv = QVBoxLayout(g)
         s = QgsSettings()
-        agente = s.value(GUARDA + "modo", "api") == "agente"
+        agente = s.value(GUARDA + "modo", "agente") == "agente"
+        self.r_agente = QRadioButton("Claude Code ou Codex, aberto por mim (sem chave de API)")
+        self.r_api = QRadioButton("API da Anthropic, com a minha chave (o plugin envia sozinho)")
         self.r_agente.setChecked(agente)
         self.r_api.setChecked(not agente)
         self.r_api.toggled.connect(self._modo)
-        fo.addRow(self.r_api)
+        self.passos = QLabel("O plugin não abre o Claude: ele prepara as imagens e você cola um pedido.<br>"
+                             "<b>1.</b> Clique em <b>Preparar quadros</b>. <b>2.</b> Cole no Claude Code o pedido que vai aparecer e "
+                             "espere ele terminar. <b>3.</b> Volte aqui e clique em <b>Calcular notas</b>.<br>"
+                             "Os recortes da imagem com os vetores são lidos pela IA e saem do computador.")
+        self.passos.setWordWrap(True)
+        self.passos.setIndent(22)
+        self.campos_api = QWidget()
+        fo = QFormLayout(self.campos_api)
+        fo.setContentsMargins(22, 0, 0, 0)
         self.chave = QgsPasswordLineEdit()
         self.chave.setPlaceholderText("em branco: usa a chave já guardada no cofre do QGIS")
         self.modelo = QComboBox()
         self.modelo.addItems(ia.MODELOS)
+        self.aceite = QCheckBox("Sei que os recortes da imagem com os vetores saem do computador e autorizo o envio")
         fo.addRow("Chave:", self.chave)
         fo.addRow("Modelo:", self.modelo)
-        self.aceite = QCheckBox("Sei que os recortes da imagem com os vetores saem do computador e autorizo o envio")
         fo.addRow(self.aceite)
-        fo.addRow(self.r_agente)
+        for x in (self.r_agente, self.passos, self.r_api, self.campos_api):
+            gv.addWidget(x)
+        v.addWidget(g)
+
+        g = QGroupBox("Pasta de saída")
+        gv = QVBoxLayout(g)
         self.saida = QgsFileWidget()
         self.saida.setStorageMode(QgsFileWidget.StorageMode.GetDirectory)
         self.saida.setFilePath(s.value(GUARDA + "saida", ""))
-        fo.addRow("Pasta de saída:", self.saida)
+        gv.addWidget(self.saida)
         v.addWidget(g)
         return w
 
@@ -145,6 +243,7 @@ class Janela(QDialog):
         self.res.setHorizontalHeaderLabels(["Carta", "Nota"] + K.CONJUNTOS + ["O que fazer"])
         self.res.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.res.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        self.res.setMinimumHeight(130)
         v.addWidget(self.res, 1)
         self.legenda = QLabel()
         self.legenda.setWordWrap(True)
@@ -191,8 +290,12 @@ class Janela(QDialog):
                              + relatorio.itens_legenda(relatorio.legenda_marcas()))
 
     def _modo(self):
-        for x in (self.chave, self.modelo, self.aceite):
-            x.setEnabled(self.r_api.isChecked())
+        api = self.r_api.isChecked()
+        self.campos_api.setVisible(api)
+        self.passos.setVisible(not api)
+        self.b_avaliar.setText("Avaliar cartas" if api else "Preparar quadros")
+        self.estado.setText("Inclua as cartas, escolha a imagem e a pasta de saída e clique em "
+                            + self.b_avaliar.text() + ".")
 
     # ------------------------------------------------------------- cartas e imagem
 
@@ -212,6 +315,7 @@ class Janela(QDialog):
             for e in ESCALAS:
                 cb.addItem(f"1:{e:,}".replace(",", "."), e)
             cb.setCurrentIndex(ESCALAS.index(escala or self.escala.currentData()))
+            self._sem_roda(cb)
             self.tab.setCellWidget(i, COL_ESCALA, cb)
             self.tab.setItem(i, COL_DATA, QTableWidgetItem(data))
             st = QTableWidgetItem("")
@@ -319,7 +423,7 @@ class Janela(QDialog):
         chave = ""
         if api:
             if not self.aceite.isChecked():
-                return self._avisa("Para usar a API, marque a autorização de envio. Sem ela, use o agente conectado.")
+                return self._avisa("Para usar a API, marque a autorização de envio. Sem ela, use o Claude Code ou o Codex.")
             if self.chave.text().strip():
                 envio.grava_chave(self.chave.text().strip())
             chave = self.chave.text().strip() or envio.le_chave()
@@ -360,16 +464,13 @@ class Janela(QDialog):
             return self.calcula()
         if not api:
             self._ocupa(False)
-            arq = os.path.join(saida, "INSTRUCOES.md")
-            with open(arq, "w", encoding="utf-8") as f:
-                f.write("# Cartas a conferir\n\nSiga as instruções de cada carta, uma por vez:\n\n"
-                        + "".join(f"- `{x}`\n" for x in instrucoes))
-            self.estado.setText(f"Quadros prontos. Peça ao seu agente: “Siga as instruções de {arq}”. "
-                                "Quando ele terminar, clique em Calcular notas.")
+            arq = motor.escreve_roteiro(saida, instrucoes)
+            self.estado.setText(f"{len(itens)} quadros prontos. Cole o pedido no Claude Code e, quando ele terminar, "
+                                "clique em Calcular notas.")
+            self.pedido = Pedido(self, motor.pedido(arq), saida, len(itens))
+            self.pedido.open()
             return
-        im = sum(2 if q["tipo"] == "quadro" else 1 for _, _, q in itens)
-        pe, ps = PRECO[self.modelo.currentText()]
-        custo = ((im * TOKENS_IMAGEM + len(itens) * TOKENS_TEXTO) * pe + len(itens) * TOKENS_SAIDA * ps) / 1e6
+        custo = envio.custo_estimado(itens, self.modelo.currentText())
         if QMessageBox.question(self, "Aderência de Cartas", f"Serão {len(itens)} perguntas à IA, custo estimado de "
                                 f"US$ {custo:.2f} (o valor real sai no fim). Enviar?") != QMessageBox.StandardButton.Yes:
             return self._ocupa(False)
@@ -388,7 +489,7 @@ class Janela(QDialog):
         self._ocupa(False)
         if self.erros:
             self._avisa("Nem todos os quadros foram conferidos:\n" + "\n".join(self.erros[:8])
-                        + "\n\nClique em Avaliar de novo para tentar só os que faltam.")
+                        + "\n\nClique em Avaliar cartas de novo para tentar só os que faltam.")
         self.calcula()
 
     def calcula(self):
@@ -427,14 +528,15 @@ class Janela(QDialog):
             self._situacao(i, relatorio.frase(r) + (f" (faltam {len(r['faltam'])} quadros)" if r["faltam"] else ""))
             rs.append(r)
         if not rs:
-            return self._avisa("Ainda não há respostas da IA para calcular.")
+            return self._avisa("Ainda não há respostas da IA para calcular. Se você usa o Claude Code ou o Codex, cole "
+                               "nele o pedido e espere terminar.")
         self.resultados = relatorio.ordena(rs)
         relatorio.grava_html(rs, os.path.join(saida, "relatorio.html"))
         relatorio.grava_csv(rs, os.path.join(saida, "ranking.csv"))
         fora = folhas.grava(rs, os.path.join(saida, "folhas.geojson"), K.CONJUNTOS)
         self._mostra()
-        us = sum((r["uso"]["input_tokens"] * PRECO[self.modelo.currentText()][0]
-                  + r["uso"]["output_tokens"] * PRECO[self.modelo.currentText()][1]) / 1e6 for r in rs)
+        pe, ps = envio.PRECO[self.modelo.currentText()]
+        us = sum((r["uso"]["input_tokens"] * pe + r["uso"]["output_tokens"] * ps) / 1e6 for r in rs)
         self.estado.setText(f"Cartas avaliadas: {len(rs)}. Relatório em {os.path.join(saida, 'relatorio.html')}."
                             + (f" Custo na API: cerca de US$ {us:.2f}." if us else "")
                             + " Para pôr no mapa do Brasil, importe folhas.geojson na aba 3."

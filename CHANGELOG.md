@@ -2,6 +2,19 @@
 
 > **Não use as versões 0.1.0, 0.2.0 e 0.3.0 com dados reais.** Elas podem apagar pastas suas chamadas `vetores`, `quadros` ou `respostas`, se a pasta de saída for a pasta das cartas, e podem gravar em texto claro, no `tarefa.json`, a senha de um WMS. Se já usou um WMS com senha, apague os `tarefa.json` antes de compartilhar a saída.
 
+## 0.3.2 (31/12/2026)
+
+- **A janela cabe na tela.** Na 0.3.1, em telas baixas ou com zoom do Windows, a barra de título ficava acima do topo. Agora as abas têm barra de rolagem, e a janela pode ser arrastada, diminuída e maximizada.
+- **O plugin aparece na Caixa de Ferramentas de Processamento**, com "1. Avaliar cartas" e "2. Calcular notas".
+- **"Quem confere" ficou mais claro.** O caminho do Claude Code, sem chave de API, vem primeiro, e o plugin mostra o pedido pronto para colar. Nele, o botão passa a se chamar "Preparar quadros".
+- Pelo Processamento ou pelo agente, calcular a nota mantém as correções de uma carta já recalculada depois da revisão.
+- Ao refazer os quadros por mudança de carta, escala ou imagem, o resultado antigo é descartado.
+- A roda do mouse não troca mais, sem querer, a escala ou um limite.
+- Shapefile falso é recusado, como já era o GeoPackage falso.
+- A instalação passa a ser pela [página de Releases](https://github.com/raphaelperrut/update_analysis_map/releases/latest).
+
+As perguntas à IA e o cálculo das notas são os da 0.2.0. As respostas já gravadas continuam valendo.
+
 ## 0.3.1 (27/12/2026)
 
 Primeira versão publicada aqui depois da 0.1.0.

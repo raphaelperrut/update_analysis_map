@@ -1,4 +1,4 @@
-# Aderência de Cartas 0.3.1
+# Aderência de Cartas 0.3.2
 
 Plugin do QGIS que compara os vetores de uma ou mais cartas com uma imagem atual e diz quais cartas e quais conjuntos de feições precisam ser atualizados. É uma triagem: olha as feições principais da folha inteira e não extrai feições novas para uso na carta.
 
@@ -15,18 +15,32 @@ Os limites são **provisórios**: foram escolhidos sem calibração com cartas d
 
 ## Como usar
 
-1. Instale em Complementos > Gerenciar e instalar complementos > Instalar a partir do ZIP. Testado no QGIS 3.34 e no QGIS 4.4 (Linux); ainda não testado no Windows.
+1. Baixe `aderencia_cartas_X.Y.Z.zip` em https://github.com/raphaelperrut/update_analysis_map/releases/latest. O botão "Download ZIP" da página do código **não** instala no QGIS. Instale em Complementos > Gerenciar e instalar complementos > Instalar a partir do ZIP. Testado no QGIS 3.34 e no QGIS 4.4, em Linux. No Windows, a 0.3.1 instalou e abriu no QGIS 4.2.3; a avaliação completa ainda não foi testada lá.
 2. **Cartas:** adicione zips, GeoPackages ou shapefiles, um a um ou uma pasta com muitos zips. Aceita EDGV 3.0 (Topo e Orto) e 2.1.3. Confira a escala. O mês e o ano dos vetores são informativos: não entram na nota nem são enviados à IA pela API.
 3. **Imagem:** escolha uma camada já aberta no QGIS, um arquivo local ou um WMS/XYZ.
-4. **IA:** há dois caminhos.
-   - *API da Anthropic*, com a sua chave. Os recortes da imagem com os vetores **saem do computador**, por isso há uma autorização a marcar. O modelo padrão, Claude Opus 5.6, exige que a Anthropic retenha os dados por 30 dias. Verifique se isso é permitido antes de usar material não público.
-   - *Agente já conectado*, que lê os quadros e grava as respostas na pasta de saída, seguindo o arquivo INSTRUCOES.md. O agente vê o nome das pastas: não ponha o ano no nome do arquivo da carta.
-5. Escolha uma pasta de saída só para isso. O plugin não mexe em pasta que não criou. Clique em **Avaliar cartas**. No fim, a aba Resultado mostra o ranking, das que mais precisam de atualização para as que menos precisam, e a pasta de saída recebe `relatorio.html` e `ranking.csv`.
+4. **Quem confere:** há dois caminhos.
+   - *Claude Code ou Codex, aberto por você.* Não usa chave de API. O plugin **não abre** o Claude: ele desenha os quadros e mostra um pedido pronto para colar. Passo a passo:
+     1. Escolha a pasta de saída e clique em **Preparar quadros**.
+     2. Abra o Claude Code na pasta de saída, copie o pedido e cole nele. Ele lê as imagens e grava as respostas nessa pasta.
+     3. Quando ele terminar, volte ao plugin e clique em **Calcular notas**.
+
+     Esse caminho só usa arquivos e não precisa do MCP. O Claude Code vê o nome das pastas: não ponha o ano no nome do arquivo da carta. Com o Codex, ainda não foi testado.
+   - *API da Anthropic*, com a sua chave. O plugin envia sozinho quando você clica em **Avaliar cartas**. Há uma autorização a marcar. O modelo padrão, Claude Opus 5.6, exige que a Anthropic retenha os dados por 30 dias.
+
+   Nos dois casos, os recortes da imagem com os vetores **saem do computador**. Verifique se isso é permitido antes de usar material não público.
+5. Escolha uma pasta de saída só para isso. O plugin não mexe em pasta que não criou. No fim, a aba Resultado mostra o ranking, das que mais precisam de atualização para as que menos precisam, e a pasta de saída recebe `relatorio.html` e `ranking.csv`.
 6. Para corrigir a IA, carregue as marcas no mapa, edite, salve e clique em Recalcular.
+
+**Pela Caixa de Ferramentas de Processamento**, no grupo Aderência de Cartas:
+
+- *1. Avaliar cartas* pede as mesmas coisas da janela. Com o Claude Code, grava os quadros e mostra o pedido no registro. Com a API, exige a autorização de envio, usa a chave já guardada pela janela e não envia nada se o custo estimado passar do teto (US$ 10, que você pode mudar). No fim, grava o relatório.
+- *2. Calcular notas* lê as respostas na pasta de saída e grava `relatorio.html`, `ranking.csv` e `folhas.geojson`. Se você corrigiu marcas no mapa, salve e marque "Usar as marcas que corrigi no mapa".
+
+Serve também para modelos e para processamento em lote. O QGIS fica ocupado enquanto a ferramenta desenha os quadros. O mapa do Brasil e a revisão das marcas continuam só na janela.
 
 **Sem cliques, por um agente ligado ao QGIS (MCP):** o módulo `aderencia_cartas.api` tem as funções `preparar`, `pendentes`, `pergunta`, `responder` e `calcular`. Exemplo no começo de `api.py`. Nenhuma delas altera a carta.
 
-Se parar no meio, clique em Avaliar de novo: só os quadros que faltam são enviados.
+Se parar no meio, clique de novo no mesmo botão: só o que falta é refeito.
 
 ## A fórmula
 
@@ -62,6 +76,7 @@ Quando tudo foi conferido e visto, vira **nota = C / (T + N)**: o que coincide d
 | Estrada, ferrovia, drenagem | 100 mm | 5 km | 10 km |
 | Massa d'água | 160 mm² | 40 ha | 160 ha |
 | Área edificada | 250 mm² | 62 ha | 250 ha |
+| Vegetação | 400 mm² | 100 ha | 400 ha |
 | Edificação | 10 construções | 10 | 10 |
 
 Abaixo disso, aparece só na coluna "o que fazer". Esses tamanhos também são provisórios.

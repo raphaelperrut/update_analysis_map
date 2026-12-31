@@ -102,9 +102,14 @@ def responder(saida, carta, quadro, resposta):
     return {"gravada": True, "avisos": r["avisos"]}
 
 
-def calcular(saida, em_dia=K.LIMITE_NAO_ATUALIZAR, atualizar=K.LIMITE_ATUALIZAR):
-    """Calcula as notas e grava relatorio.html, ranking.csv e folhas.geojson, que a aba do mapa importa. Devolve o ranking."""
-    rs = [motor.calcula(p, (em_dia, atualizar)) for p in _pastas(saida)]
+def calcular(saida, em_dia=K.LIMITE_NAO_ATUALIZAR, atualizar=K.LIMITE_ATUALIZAR, corrigidas=False):
+    """Calcula as notas e grava relatorio.html, ranking.csv e folhas.geojson, que a aba do mapa importa. Devolve o ranking.
+
+    A carta que o operador já revisou e recalculou mantém as correções dele. Com corrigidas=True, a nota de todas sai
+    das marcas que estão em marcas.gpkg, com o que foi editado no mapa.
+    """
+    lim = (em_dia, atualizar)
+    rs = [motor.recalcula(p, lim) if motor.tem_revisao(p, corrigidas) else motor.calcula(p, lim) for p in _pastas(saida)]
     rs = [r for r in rs if any(v["V"] + v["X"] for v in r["componentes"].values())]
     if not rs:
         raise leitura.ErroCarta("ainda não há respostas para calcular")

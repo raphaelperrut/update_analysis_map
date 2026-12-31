@@ -2,10 +2,11 @@
 name=Aderência de Cartas
 description=Diz quais cartas e quais conjuntos de feições precisam de atualização, comparando os vetores antigos com uma imagem atual.
 about=Carregue uma ou várias cartas (EDGV 3.0, 3.0 Topo, 3.0 Orto ou 2.1.3) e escolha uma imagem atual: arquivo local, WMS ou camada já aberta no QGIS. Uma IA confere as feições principais sobre a imagem, só com perguntas fechadas e sem extrair feições, e o plugin calcula uma nota de 0 a 1 (1 = carta em dia) por conjunto (vegetação, hidrografia, área edificada, edificação, vias e ferrovia), com fórmula documentada, e gera um ranking das cartas. A aba do mapa do Brasil reúne as notas por folha, nas escalas 1:25.000 a 1:250.000, e exporta GeoJSON e HTML interativo. A IA pode ser a API da Anthropic, com a chave do usuário, ou um agente já conectado ao computador.
-version=0.3.1
+version=0.3.2
 qgisMinimumVersion=3.28
 qgisMaximumVersion=4.99
 supportsQt6=True
+hasProcessingProvider=yes
 author=Projeto Atualização Cartográfica
 email=nao-informado@example.invalid
 category=Vector

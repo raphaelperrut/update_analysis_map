@@ -6,8 +6,9 @@ Python puro, sobre a API do QGIS (PyQGIS), sem pacotes externos. Funciona com Qt
 
 | Arquivo | Papel |
 |---|---|
-| `plugin.py` | entrada do plugin: menu e botão |
+| `plugin.py` | entrada do plugin: menu, botão e Processamento |
 | `dialogo.py` | janela: cartas, imagem, IA e resultado |
+| `processamento.py` | as duas ferramentas da Caixa de Ferramentas de Processamento |
 | `api.py` | funções para um agente usar o plugin sem cliques |
 | `motor.py` | sequência de trabalho: prepara a carta, guarda respostas, calcula e recalcula |
 | `leitura.py` | abre GeoPackage, shapefile, pasta ou zip; acha a moldura; recorta e projeta para UTM |
@@ -32,7 +33,7 @@ flowchart LR
     I[Imagem atual] --> C
     C --> D{IA}
     D -->|API| E[respostas]
-    D -->|agente| E
+    D -->|Claude Code ou agente| E
     E --> F[motor.py: mede e desconta]
     F --> G[nota.py]
     G --> H[relatorio.html e ranking.csv]
@@ -47,7 +48,7 @@ saída/
 ├── relatorio.html
 ├── ranking.csv
 ├── folhas.geojson           para a aba do mapa
-├── INSTRUCOES.md            só no caminho do agente
+├── INSTRUCOES.md            só no caminho do Claude Code ou Codex
 └── nome_da_carta/
     ├── criada_pelo_plugin.txt  sem ele, o plugin não apaga nada aqui
     ├── tarefa.json          quadros, etiquetas e totais
