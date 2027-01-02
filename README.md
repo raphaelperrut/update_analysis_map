@@ -4,7 +4,7 @@ Plugin do QGIS que compara os vetores de uma ou mais cartas topográficas com um
 
 A nota vai de 0 a 1: **1 é carta em dia, 0 é nada mais coincide**.
 
-> **Versão 0.3.4, experimental.** A nota serve para triagem: os limites não foram calibrados, e o operador deve conferir as marcas antes de decidir. Veja os [limites conhecidos](docs/limites.md).
+> **Versão 0.3.5, experimental.** A nota serve para triagem: os limites não foram calibrados, e o operador deve conferir as marcas antes de decidir. Veja os [limites conhecidos](docs/limites.md).
 
 ![Janela do plugin com as duas folhas de Palmas em ordem de nota: MI 1644-1 com 0,93 e MI 1644-3 com 0,98](docs/figuras/janela_resultado.png)
 
@@ -127,6 +127,14 @@ A janela tem três abas. A primeira prepara a avaliação, a segunda mostra o re
 | **Avaliar cartas** | É o mesmo botão, no caminho da API. Desenha as imagens, mostra o custo estimado, pede confirmação, envia e calcula as notas. |
 | **Calcular notas** | Lê as respostas gravadas na pasta de saída e calcula as notas, mesmo que falte alguma resposta. **Descarta as correções** que você tiver feito nas marcas; para mantê-las, use *Recalcular após revisão*. |
 | **Parar** | Interrompe o trabalho. O que ficou pronto é aproveitado na próxima vez. |
+
+**Durante o processamento**, os botões e campos que mexem na avaliação ficam desabilitados, para nada mudar no meio do caminho:
+
+- na aba 1, os de cartas, escalas, datas, imagem, quem confere e pasta de saída;
+- na aba 2, *Abrir relatório*, *Carregar marcas no mapa* e *Recalcular após revisão*;
+- embaixo, *Preparar quadros* (ou *Avaliar cartas*) e *Calcular notas*.
+
+**Parar** continua ativo, e a tabela de cartas continua rolando: a coluna **Situação** mostra em qual carta o plugin está. Tudo volta a ficar disponível quando o trabalho termina ou é interrompido.
 
 ### Aba 2: Resultado
 

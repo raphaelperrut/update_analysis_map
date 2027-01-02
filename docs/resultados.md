@@ -2,7 +2,7 @@
 
 27/12/2026.
 
-Perguntas e cálculo da versão 0.2.0, iguais até a 0.3.4 em folha toda no Brasil. A 0.3.1 só mudou a ordem do ranking, os avisos e a segurança; a 0.3.2 e a 0.3.3, a janela e a Caixa de Ferramentas; a 0.3.4, as folhas de fronteira.
+Perguntas e cálculo da versão 0.2.0, iguais até a 0.3.5 em folha toda no Brasil. A 0.3.1 só mudou a ordem do ranking, os avisos e a segurança; a 0.3.2 e a 0.3.3, a janela e a Caixa de Ferramentas; a 0.3.4, as folhas de fronteira; a 0.3.5, a janela durante o processamento.
 
 ## Como foi feito
 
