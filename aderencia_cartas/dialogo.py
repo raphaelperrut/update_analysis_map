@@ -162,12 +162,14 @@ class Janela(QDialog):
         for e in ESCALAS:
             self.escala.addItem(f"1:{e:,}".replace(",", "."), e)
         self.escala.setCurrentIndex(1)
+        self.travas = [self.escala]  # o que fica desabilitado durante o processamento
         for texto, f in (("Adicionar cartas…", self._add_arquivos), ("Adicionar pasta…", self._add_pasta),
                          ("Remover", self._remove)):
             b = QPushButton(texto)
             b.setAutoDefault(False)
             b.clicked.connect(f)
             h.addWidget(b)
+            self.travas.append(b)
         h.addStretch(1)
         h.addWidget(QLabel("Escala das próximas:"))
         h.addWidget(self.escala)
@@ -196,6 +198,7 @@ class Janela(QDialog):
         self.data_img.setPlaceholderText("mm/aaaa, se souber")
         fo.addRow("Mês/ano da imagem:", self.data_img)
         v.addWidget(g)
+        self.travas.append(g)
 
         g = QGroupBox("Quem confere")
         gv = QVBoxLayout(g)
@@ -226,6 +229,7 @@ class Janela(QDialog):
         for x in (self.r_agente, self.passos, self.r_api, self.campos_api):
             gv.addWidget(x)
         v.addWidget(g)
+        self.travas.append(g)
 
         g = QGroupBox("Pasta de saída")
         gv = QVBoxLayout(g)
@@ -234,6 +238,7 @@ class Janela(QDialog):
         self.saida.setFilePath(s.value(GUARDA + "saida", ""))
         gv.addWidget(self.saida)
         v.addWidget(g)
+        self.travas.append(g)
         return w
 
     def _aba_resultado(self):
@@ -276,6 +281,7 @@ class Janela(QDialog):
             b.setAutoDefault(False)
             b.clicked.connect(f)
             h.addWidget(b)
+            self.travas.append(b)
         h.addStretch(1)
         v.addLayout(h)
         return w
@@ -380,8 +386,14 @@ class Janela(QDialog):
         self.ocupada = sim
         self.cancelar = False
         self.b_parar.setEnabled(sim)
-        for b in (self.b_avaliar, self.b_notas, self.tab):
+        for b in (self.b_avaliar, self.b_notas, *self.travas):
             b.setEnabled(not sim)
+        # a tabela continua rolando durante a preparação; só não dá para mudar o que está nela
+        gatilho = QAbstractItemView.EditTrigger
+        self.tab.setEditTriggers(gatilho.NoEditTriggers if sim else
+                                 gatilho.DoubleClicked | gatilho.EditKeyPressed | gatilho.AnyKeyPressed)
+        for i in range(self.tab.rowCount()):
+            self.tab.cellWidget(i, COL_ESCALA).setEnabled(not sim)
 
     def _para(self):
         self.cancelar = True

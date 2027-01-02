@@ -54,6 +54,8 @@ No primeiro caminho, o Claude Code vê o nome das pastas. **Não ponha o ano no 
 
 **Pasta de saída.** Guarda tudo o que é gerado. Escolha uma pasta só para isso. Se já existir nela uma pasta com o nome da carta que o plugin não criou, ele para e pede outra. Se você parar no meio, clique de novo no mesmo botão: só o que falta é refeito. Trocar a imagem, a escala, o arquivo da carta ou a versão das perguntas refaz os quadros e **apaga as respostas e o resultado anteriores** daquela carta. O mesmo acontece, sem pergunta, com [folha de fronteira](metodo.md#folhas-de-fronteira) preparada antes da 0.3.4: para guardar o resultado antigo, use outra pasta.
 
+Durante o processamento, os botões e campos que mexem na avaliação ficam desabilitados. A tabela continua rolando, para acompanhar a coluna **Situação**, e **Parar** continua ativo.
+
 ## Aba 2: Resultado
 
 ![Aba Resultado com o ranking, a legenda e os limites](figuras/janela_resultado.png)

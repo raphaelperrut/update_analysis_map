@@ -2,6 +2,13 @@
 
 > **Não use as versões 0.1.0, 0.2.0 e 0.3.0 com dados reais.** Elas podem apagar pastas suas chamadas `vetores`, `quadros` ou `respostas`, se a pasta de saída for a pasta das cartas, e podem gravar em texto claro, no `tarefa.json`, a senha de um WMS. Se já usou um WMS com senha, apague os `tarefa.json` antes de compartilhar a saída.
 
+## 0.3.5 (02/01/2027)
+
+- **A tabela de cartas rola durante o processamento**, para ver em qual carta o plugin está.
+- **Os botões e campos que mexem na avaliação ficam desabilitados durante o processamento**, nas abas Cartas e imagem e Resultado. *Parar* continua ativo.
+
+Imagens, perguntas e cálculo das notas não mudaram: o que foi feito na 0.3.4 continua valendo. O agente continua na 0.1.3.
+
 ## 0.3.4 (02/01/2027)
 
 - **A conferência é feita só dentro do Brasil.** Em folha de fronteira, o lado de fora aparece em cinza para a IA e não entra na nota. Quadro todo fora do Brasil não é perguntado.

@@ -1,4 +1,4 @@
-# Aderência de Cartas 0.3.4
+# Aderência de Cartas 0.3.5
 
 Plugin do QGIS que compara os vetores de uma ou mais cartas com uma imagem atual e diz quais cartas e quais conjuntos de feições precisam ser atualizados. É uma triagem: olha as feições principais da folha inteira e não extrai feições novas para uso na carta.
 
@@ -35,7 +35,7 @@ Os limites são **provisórios**: foram escolhidos sem calibração com cartas d
 
 **Sem cliques, por um agente ligado ao QGIS (MCP):** o módulo `aderencia_cartas.api` tem as funções `preparar`, `pendentes`, `pergunta`, `responder` e `calcular`. Exemplo no começo de `api.py`. Nenhuma delas altera a carta.
 
-Se parar no meio, clique de novo no mesmo botão: só o que falta é refeito.
+Durante o processamento, os botões e campos das abas Cartas e imagem e Resultado que mexem na avaliação ficam desabilitados. A tabela de cartas continua rolando, e **Parar** continua ativo. Se parar no meio, clique de novo no mesmo botão: só o que falta é refeito.
 
 ## A fórmula
 
@@ -129,7 +129,7 @@ A conferência é feita só dentro do Brasil. Em folha cortada pela divisa com o
 - falta em célula partida pela divisa conta só na proporção que está no Brasil;
 - o relatório avisa quanto da folha entrou.
 
-Só a divisa terrestre recorta: no litoral nada muda. Folha toda no Brasil dá a mesma nota da 0.3.3. Folha de fronteira preparada em versão anterior é refeita, com novas respostas da IA, quando se clica em Preparar quadros ou Avaliar cartas.
+Só a divisa terrestre recorta: no litoral nada muda. Folha toda no Brasil dá a mesma nota da 0.3.3. Folha de fronteira preparada na 0.3.3 ou antes é refeita, com novas respostas da IA, quando se clica em Preparar quadros ou Avaliar cartas.
 
 Limite: IBGE, Malha Municipal Digital 2025 (`BR_Pais_2025`), trecho terrestre, simplificado a 5 m. Comparado com imagem atual em oito pontos da fronteira, acompanha o rio ou a rua da divisa; onde o rio mudou de curso, como em um trecho do Guaporé, a diferença chega a cerca de 200 m. É uma referência para triagem, não a demarcação oficial.
 
