@@ -52,7 +52,7 @@ Confira a **escala** de cada linha: ela define os tamanhos mínimos. As opções
 
 No primeiro caminho, o Claude Code vê o nome das pastas. **Não ponha o ano no nome do arquivo da carta**, para não influenciar a resposta. Nos dois, os recortes da imagem [saem do computador](dados-e-privacidade.md).
 
-**Pasta de saída.** Guarda tudo o que é gerado. Escolha uma pasta só para isso. Se já existir nela uma pasta com o nome da carta que o plugin não criou, ele para e pede outra. Se você parar no meio, clique de novo no mesmo botão: só o que falta é refeito. Trocar a imagem, a escala, o arquivo da carta ou a versão das perguntas refaz os quadros e **apaga as respostas e o resultado anteriores** daquela carta.
+**Pasta de saída.** Guarda tudo o que é gerado. Escolha uma pasta só para isso. Se já existir nela uma pasta com o nome da carta que o plugin não criou, ele para e pede outra. Se você parar no meio, clique de novo no mesmo botão: só o que falta é refeito. Trocar a imagem, a escala, o arquivo da carta ou a versão das perguntas refaz os quadros e **apaga as respostas e o resultado anteriores** daquela carta. O mesmo acontece, sem pergunta, com [folha de fronteira](metodo.md#folhas-de-fronteira) preparada antes da 0.3.4: para guardar o resultado antigo, use outra pasta.
 
 ## Aba 2: Resultado
 
@@ -106,6 +106,9 @@ O módulo `aderencia_cartas.api` tem as funções `preparar`, `pendentes`, `perg
 | a moldura indica outra escala | corrija a escala na tabela e avalie de novo |
 | Há cartas com o mesmo nome | renomeie os arquivos |
 | a pasta já existe e não foi criada pelo plugin | escolha outra pasta de saída |
+| folha de fronteira: só a parte dentro do Brasil entra | é só um aviso; a nota vale para a parte brasileira |
+| a folha fica toda fora do Brasil | confira o sistema de coordenadas e a moldura da carta |
+| nenhuma feição conferível dentro do Brasil | confira o sistema de coordenadas da carta |
 | não é um GeoPackage, ou não é um shapefile | o arquivo está danificado ou tem a extensão errada |
 | cada pixel enviado à IA vale N m | estradas estreitas podem não aparecer; reveja as marcas de vias |
 | mais da metade da folha não tem cobertura do solo na carta | a vegetação que falta não foi avaliada |

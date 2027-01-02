@@ -1,4 +1,4 @@
-# Aderência de Cartas 0.3.3
+# Aderência de Cartas 0.3.4
 
 Plugin do QGIS que compara os vetores de uma ou mais cartas com uma imagem atual e diz quais cartas e quais conjuntos de feições precisam ser atualizados. É uma triagem: olha as feições principais da folha inteira e não extrai feições novas para uso na carta.
 
@@ -119,6 +119,19 @@ Tamanhos em milímetros na escala da carta (1 mm = 50 m em 1:50.000):
 Quando há mais feições que o máximo, valem as maiores do quadro, e a proporção que confere é estendida ao resto. A coluna "Conferido" do relatório diz quanto foi olhado. **Ruas e edificações são conferidas por amostra**, a distâncias iguais; estradas, água, área edificada e vegetação são conferidas na folha inteira.
 
 A folha é dividida em 4 × 4 quadros até 1:50.000 e em 8 × 8 nas escalas menores. Uma carta 1:25.000 ou 1:50.000 dá até 25 perguntas à IA, com 41 imagens. Nos testes, um agente do Claude levou de 4 a 8 minutos por carta.
+
+## Folhas de fronteira
+
+A conferência é feita só dentro do Brasil. Em folha cortada pela divisa com outro país:
+
+- o lado de fora aparece em cinza para a IA, e os quadros que ficam todos fora não são perguntados;
+- as feições da carta são cortadas na divisa, com uma folga de 2 mm na escala da carta (no mínimo 100 m), para não perder o rio ou a estrada que corre sobre ela. Rio de divisa desenhado como linha fica inteiro quando pelo menos metade dele está nessa folga;
+- falta em célula partida pela divisa conta só na proporção que está no Brasil;
+- o relatório avisa quanto da folha entrou.
+
+Só a divisa terrestre recorta: no litoral nada muda. Folha toda no Brasil dá a mesma nota da 0.3.3. Folha de fronteira preparada em versão anterior é refeita, com novas respostas da IA, quando se clica em Preparar quadros ou Avaliar cartas.
+
+Limite: IBGE, Malha Municipal Digital 2025 (`BR_Pais_2025`), trecho terrestre, simplificado a 5 m. Comparado com imagem atual em oito pontos da fronteira, acompanha o rio ou a rua da divisa; onde o rio mudou de curso, como em um trecho do Guaporé, a diferença chega a cerca de 200 m. É uma referência para triagem, não a demarcação oficial.
 
 ## Mapa do Brasil (aba 3)
 

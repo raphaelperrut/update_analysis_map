@@ -16,7 +16,7 @@ from qgis.core import (QgsCoordinateReferenceSystem, QgsFeature, QgsField, QgsFi
 from qgis.PyQt.QtCore import QVariant
 
 from . import classes as K
-from . import ia, leitura, nota, quadros
+from . import ia, leitura, limite, nota, quadros
 
 VERSAO = "0.2.0"
 
@@ -57,7 +57,7 @@ def prepara(caminho, nome, escala, data_vetores, imagem, data_imagem, saida, ava
     antiga = [*assinatura[:3], imagem.source(), VERSAO]
     if os.path.exists(arq):
         t = _le(arq)
-        if t.get("assinatura") in (assinatura, antiga):
+        if t.get("assinatura") in (assinatura, antiga) and ("brasil" in t or not _e_de_fronteira(t)):
             t.update(assinatura=assinatura, data_vetores=data_vetores, data_imagem=data_imagem)
             _grava(arq, t)
             _escreve_instrucoes(pasta, t)  # só com os quadros que ainda faltam
@@ -79,7 +79,17 @@ def prepara(caminho, nome, escala, data_vetores, imagem, data_imagem, saida, ava
     fs, folha = leitura.feicoes(lista, folha_geo, src)
     if not fs:
         raise leitura.ErroCarta("nenhuma feição conferível dentro da moldura")
-    totais, qs = quadros.monta(fs, folha, escala)
+    brasil, visivel = limite.no_brasil(folha, src), None
+    if brasil is not None:
+        dentro = brasil.intersection(folha)
+        if dentro.isEmpty():
+            raise leitura.ErroCarta("a folha fica toda fora do Brasil")
+        fs, visivel = limite.recorta(fs, brasil, escala)
+        if not fs:
+            raise leitura.ErroCarta("nenhuma feição conferível dentro do Brasil")
+        avisos.append(f"folha de fronteira: só a parte dentro do Brasil ({100 * dentro.area() / folha.area():.0f}% da "
+                      "folha) entra na conferência e na nota")
+    totais, qs = quadros.monta(fs, folha, escala, brasil, visivel)
     if totais["vegetacao"] and not any(q.get("cobertura_fecha") for q in qs):
         avisos.append("mais da metade da folha não tem cobertura do solo na carta: vegetação que falta não foi avaliada")
     ctx = QgsProject.instance().transformContext()
@@ -88,13 +98,13 @@ def prepara(caminho, nome, escala, data_vetores, imagem, data_imagem, saida, ava
         if not avanco(i, len(qs)):
             return None
         if q["tipo"] == "quadro":
-            q["sem_imagem"] = round(quadros.desenha_quadro(q, imagem, src, ctx, pq), 3)
+            q["sem_imagem"] = round(quadros.desenha_quadro(q, imagem, src, ctx, pq, visivel), 3)
             del q["fundo"]
             if q["sem_imagem"] > 0.6:
                 for p in q["pedacos"]:
                     p["sem_imagem"] = True
         else:
-            quadros.desenha_recortes(q, imagem, src, ctx, pq, escala)
+            quadros.desenha_recortes(q, imagem, src, ctx, pq, escala, visivel)
     if all(q.get("sem_imagem", 0) > 0.6 for q in qs if q["tipo"] == "quadro"):
         raise leitura.ErroCarta("a imagem escolhida não cobre esta carta")
     _grava_lidas(os.path.join(pasta, "carta_lida.gpkg"), fs, src)
@@ -102,9 +112,16 @@ def prepara(caminho, nome, escala, data_vetores, imagem, data_imagem, saida, ava
          "modelagem": modelo, "data_vetores": data_vetores, "data_imagem": data_imagem,
          "imagem": imagem.name(), "src": src.authid(), "moldura": origem, "folha": folha.asWkt(1),
          "totais": totais, "avisos": avisos, "quadros": qs}
+    if brasil is not None:
+        t.update(brasil=dentro.asWkt(1), visivel=visivel.intersection(folha).asWkt(1))
     _grava(arq, t)
     _escreve_instrucoes(pasta, t)
     return t
+
+
+def _e_de_fronteira(t):
+    """Tarefa de versão antiga, sem o recorte do Brasil, em folha que precisa dele: tem de ser refeita."""
+    return limite.no_brasil(QgsGeometry.fromWkt(t["folha"]), QgsCoordinateReferenceSystem(t["src"])) is not None
 
 
 def _marca_de_tempo(caminho):
@@ -221,9 +238,12 @@ def _novas(t, respostas, pasta):
 
     Linha: uma travessia, igual ao lado da célula. Área: a parte da célula informada, até o que nela está livre na
     carta. Ruas: a área vezes os km de rua por km² de área edificada, medidos na própria carta. Edificação: a contagem.
+    Em célula partida pela divisa, só conta a proporção que fica dentro do Brasil.
     """
     por, malha = _lidas(pasta)
     folha = QgsGeometry.fromWkt(t["folha"])
+    brasil = QgsGeometry.fromWkt(t["brasil"]) if "brasil" in t else None
+    visivel = QgsGeometry.fromWkt(t["visivel"]) if "brasil" in t else None
     cheio = {c: quadros.une(por[c]) for c in ("massa_dagua", "area_edificada")}
     casas = [g.centroid() for g in por["edificacao"]]
     raio = K.RAIO_CASA_MM * t["escala"] / 1000.0
@@ -249,10 +269,18 @@ def _novas(t, respostas, pasta):
             g = QgsGeometry.fromRect(ret).intersection(folha)
             if g.isEmpty():
                 continue
+            inteira, parte, vista = g.area(), 1.0, 1.0
+            if brasil is not None:
+                ver, g = g.intersection(visivel).area(), g.intersection(brasil)
+                if g.isEmpty() or not ver:
+                    continue
+                parte, vista = g.area() / inteira, min(1.0, g.area() / ver)
             info = {"quadro": q["nome"], "etiqueta": v["celula"], "conjunto": K.COMPONENTES[comp][0], "componente": comp,
                     "tipo": c, "observacao": v["observacao"], "conta": 1}
             if c in ia.POR_FRACAO:
-                area = g.area() * v["quanto"] / 100.0
+                area = inteira * v["quanto"] / 100.0
+                if brasil is not None:
+                    area = min(area * vista, g.area())
                 if c in cheio and not cheio[c].isEmpty():
                     area = min(area, g.difference(cheio[c]).area())
                 if c == "area_edificada" and casas:
@@ -271,9 +299,9 @@ def _novas(t, respostas, pasta):
                         area *= dens
                 info["medida"] = area
             elif c == "edificacao":
-                info["medida"] = float(v["quanto"])
+                info["medida"] = float(v["quanto"]) * vista
             else:
-                info["medida"] = (ret.width() + ret.height()) / 2
+                info["medida"] = (ret.width() + ret.height()) / 2 * parte
             if info["medida"] > 0 or not info["conta"]:
                 saida.append((g, info))
         for p in q["pedacos"]:

@@ -12,6 +12,7 @@ Python puro, sobre a API do QGIS (PyQGIS), sem pacotes externos. Funciona com Qt
 | `api.py` | funções para um agente usar o plugin sem cliques |
 | `motor.py` | sequência de trabalho: prepara a carta, guarda respostas, calcula e recalcula |
 | `leitura.py` | abre GeoPackage, shapefile, pasta ou zip; acha a moldura; recorta e projeta para UTM |
+| `limite.py` | recorta as folhas de fronteira pelo limite do Brasil |
 | `classes.py` | tabelas da EDGV reconhecidas e todos os parâmetros da triagem |
 | `geometria.py` | junta trechos de linha que seguem em frente nos cruzamentos |
 | `quadros.py` | escolhe as feições principais, acha os vãos sem cobertura e desenha as imagens |
@@ -21,7 +22,7 @@ Python puro, sobre a API do QGIS (PyQGIS), sem pacotes externos. Funciona com Qt
 | `folhas.py` | enquadramento das folhas, MI e INOM, e leitura e gravação do GeoJSON |
 | `mapa_brasil.py` | aba do mapa do Brasil |
 | `panorama.py` | página interativa do mapa |
-| `dados/` | grade das folhas do Brasil e modelo da página |
+| `dados/` | grade das folhas, limite do Brasil e modelo da página |
 | `relatorio.py` | relatório HTML, ranking em CSV e cores |
 
 ## Fluxo
@@ -62,18 +63,20 @@ saída/
 
 ## Testes
 
-Os testes automáticos cobrem a fórmula, a validação das respostas da IA, as folhas e o GeoJSON, e não precisam do QGIS:
+Os testes automáticos cobrem a fórmula, a validação das respostas da IA, as folhas, o GeoJSON e o limite do Brasil, e não precisam do QGIS:
 
 ```
 cd aderencia_cartas/testes
 python3 -m unittest -v
 ```
 
-São 21. Entre eles estão o exemplo da documentação, a represa nova que zerava a hidrografia na 0.1.0 e a cidade nova que não era apontada na 0.2.0. A leitura, os quadros e a janela foram testados à mão ([resultados](resultados.md#teste-do-programa)).
+São 22. Entre eles estão o exemplo da documentação, a represa nova que zerava a hidrografia na 0.1.0 e a cidade nova que não era apontada na 0.2.0. A leitura, os quadros e a janela foram testados à mão ([resultados](resultados.md#teste-do-programa)).
 
 ## Grade das folhas
 
 `ferramentas/gera_grade_brasil.py` gera `aderencia_cartas/dados/grade_brasil.json` a partir de dados públicos da ANA e do IBGE. Só é preciso rodar de novo se a articulação mudar. As fontes e o uso estão no começo do arquivo. Precisa do GDAL.
+
+`aderencia_cartas/dados/limite_brasil.json` é o trecho terrestre do contorno do país em `BR_Pais_2025`, da Malha Municipal Digital 2025 do IBGE, da foz do arroio Chuí à foz do Oiapoque, simplificado a 5 m. Os valores são inteiros em 0,00001 grau: o primeiro ponto e depois as diferenças.
 
 ## Publicar uma versão
 

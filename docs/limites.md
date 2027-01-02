@@ -14,6 +14,8 @@
 - A IA pode dizer que não existe uma estrada que só está pouco visível.
 - Faixa larga em curva suave pode ser tomada por ferrovia. Confira antes de concluir.
 - A nota depende das perguntas feitas à IA: só compare cartas avaliadas com a mesma versão do plugin.
+- Na fronteira, a divisa do IBGE pode diferir do rio atual em até cerca de 200 m, medidos em um trecho do Guaporé. Confira as marcas perto dela.
+- **Calcular notas** sozinho não aplica o recorte a folha de fronteira preparada antes da 0.3.4: clique primeiro em *Preparar quadros* ou *Avaliar cartas*.
 - Represa seca pode ser marcada como mudança. Olhe a estação do ano da imagem.
 - Se a carta não tem um conjunto, ele não entra na média. **A nota não mede essa falta**: olhe o sinal ▲ e a coluna "o que fazer".
 - Ruas novas só entram se a carta tiver malha de ruas em área edificada para estimar o comprimento.

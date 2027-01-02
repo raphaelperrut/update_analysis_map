@@ -150,6 +150,8 @@ def pergunta(q, escala):
     texto = [f"Quadro {q['nome']}. Escala da carta 1:{escala}. Cada pixel vale {q['res']:.1f} m.",
              f"Tolerância: {round(mm)} pixels para vias, ferrovia e contornos; {round(2 * mm)} para drenagem.",
              "Etiquetas (nome, tipo na carta, tamanho dentro do quadro):"]
+    if q.get("cortado"):
+        texto.insert(2, "A parte cinza fica fora da área da carta: não responda sobre ela nem aponte faltas nela.")
     texto += [f"- {p['etiqueta']}: {p['tipo']}, {_tamanho(p)}" for p in lista] or ["- nenhuma"]
     return regras, "\n".join(texto), [q["nome"] + "_imagem.jpg", q["nome"] + "_vetores.jpg"]
 
