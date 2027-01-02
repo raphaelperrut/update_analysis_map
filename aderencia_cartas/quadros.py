@@ -7,7 +7,7 @@ from qgis.PyQt.QtCore import QEventLoop, QPointF, QRectF, QSize, Qt
 from qgis.PyQt.QtGui import QColor, QFont, QImage, QPainter, QPainterPath, QPen
 
 from . import classes as K
-from . import geometria
+from . import geometria, limite
 
 COR_VAO = "#ffffff"
 NEGRITO = QFont.Weight.Bold if hasattr(QFont, "Weight") else QFont.Bold
@@ -143,8 +143,11 @@ def vaos_de_cobertura(fs, folha, escala):
             and p.area() / mm**2 >= K.MIN_MM["vegetacao"]], True
 
 
-def monta(fs, folha, escala):
-    """Devolve (totais por componente, quadros). Cada quadro traz os pedaços etiquetados."""
+def monta(fs, folha, escala, brasil=None, visivel=None):
+    """Devolve (totais por componente, quadros). Cada quadro traz os pedaços etiquetados.
+
+    brasil e visivel só vêm em folha de fronteira (ver limite.py): quadro todo fora do Brasil não é feito.
+    """
     mm = escala / 1000.0
     princ, malha, edif, urbana = escolhe_principais(fs, escala)
     r = folha.boundingBox()
@@ -159,7 +162,9 @@ def monta(fs, folha, escala):
             totais[comp] += g.length() if K.COMPONENTES[comp][1] == "linha" else g.area()
     totais["edificacao"] = float(len(edif))
     tem_vegetacao = any(f["componente"] == "vegetacao" for f in fs)
-    vaos, fecha = vaos_de_cobertura(fs, folha, escala) if tem_vegetacao else ([], False)
+    # perto da divisa a cobertura da carta pode parar um pouco antes do limite: essa faixa não conta como vão
+    util = folha if brasil is None else folha.intersection(brasil.buffer(-limite.faixa(escala), 8))
+    vaos, fecha = vaos_de_cobertura(fs, util, escala) if tem_vegetacao and not util.isEmpty() else ([], False)
     idx = QgsSpatialIndex()
     for i, f in enumerate(fs):
         x = QgsFeature(i)
@@ -204,6 +209,11 @@ def monta(fs, folha, escala):
             # o resto da carta entra no desenho, fino e sem etiqueta, para a IA saber que já está lá
             q["fundo"] = [(("arruamento" if fs[k]["malha"] else fs[k]["componente"]), fs[k]["geom"])
                           for k in idx.intersects(nucleo)]
+            if brasil is not None:
+                if not q["pedacos"] and caixa.intersection(brasil).area() < 0.01 * caixa.area():
+                    continue
+                if caixa.difference(visivel).area() > 0:
+                    q["cortado"] = True
             quadros.append(q)
     # recortes de rua
     totais["arruamento"], ruas = trechos_de_rua(malha, folha, escala)
@@ -228,8 +238,8 @@ def monta(fs, folha, escala):
 
 # ------------------------------------------------------------------ desenho
 
-def renderiza(camada, src, contexto, ext, lado_px):
-    """Imagem do trecho pedido e fração sem imagem."""
+def renderiza(camada, src, contexto, ext, lado_px, visivel=None):
+    """Imagem do trecho pedido e fração sem imagem. O que está fora de visivel sai em cinza."""
     ms = QgsMapSettings()
     ms.setLayers([camada])
     ms.setDestinationCrs(src)
@@ -257,6 +267,11 @@ def renderiza(camada, src, contexto, ext, lado_px):
     final.fill(QColor(0, 0, 0))
     p = QPainter(final)
     p.drawImage(0, 0, img)
+    fora = QgsGeometry.fromRect(ext).difference(visivel) if visivel is not None else QgsGeometry()
+    if not fora.isEmpty():
+        k = lado_px / ext.width()
+        p.fillPath(_caminho(fora, lambda x, y: QPointF((x - ext.xMinimum()) * k, (ext.yMaximum() - y) * k)),
+                   QColor(128, 128, 128))
     p.end()
     return final, vazio / max(tot, 1)
 
@@ -352,11 +367,11 @@ def _celulas(p, a, b):
                 p.drawText(QPointF(a.x() + i * lx + 4 + d, a.y() + j * ly + 15 + d), f"{chr(65 + i)}{j + 1}")
 
 
-def desenha_quadro(q, camada, src, contexto, pasta):
+def desenha_quadro(q, camada, src, contexto, pasta, visivel=None):
     """Grava NOME_imagem.jpg (só a imagem) e NOME_vetores.jpg (com os vetores). Devolve a fração sem imagem."""
     lado = q["res"] * K.PIXELS
     ext = QgsRectangle(q["x0"], q["y1"] - lado, q["x0"] + lado, q["y1"])
-    img, vazio = renderiza(camada, src, contexto, ext, K.PIXELS)
+    img, vazio = renderiza(camada, src, contexto, ext, K.PIXELS, visivel)
 
     def px(x, y):
         return QPointF((x - q["x0"]) / q["res"], (q["y1"] - y) / q["res"])
@@ -398,7 +413,7 @@ def desenha_quadro(q, camada, src, contexto, pasta):
     return vazio
 
 
-def desenha_recortes(q, camada, src, contexto, pasta, escala):
+def desenha_recortes(q, camada, src, contexto, pasta, escala, visivel=None):
     """Um mosaico de recortes centrados em edificações ou em ruas da carta. Marca os recortes sem imagem."""
     ruas = q["tipo"] == "ruas"
     lado = (K.LADO_RECORTE_RUA_MM if ruas else K.LADO_RECORTE_MM) * escala / 1000.0
@@ -412,7 +427,7 @@ def desenha_recortes(q, camada, src, contexto, pasta, escala):
         g = QgsGeometry.fromWkt(d["wkt"])
         c = QgsPointXY(*d["centro"]) if ruas else g.centroid().asPoint()
         ext = QgsRectangle(c.x() - lado / 2, c.y() - lado / 2, c.x() + lado / 2, c.y() + lado / 2)
-        rec, vazio = renderiza(camada, src, contexto, ext, cel - 6)
+        rec, vazio = renderiza(camada, src, contexto, ext, cel - 6, visivel)
         ox, oy = (k % K.MOSAICO) * cel + 3, (k // K.MOSAICO) * cel + 3
         p.drawImage(ox, oy, rec)
         if vazio > 0.5:

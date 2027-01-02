@@ -2,7 +2,7 @@
 
 27/12/2026.
 
-Perguntas e cálculo da versão 0.2.0, iguais até a 0.3.3. A 0.3.1 só mudou a ordem do ranking, os avisos e a segurança; a 0.3.2 e a 0.3.3, a janela e a Caixa de Ferramentas.
+Perguntas e cálculo da versão 0.2.0, iguais até a 0.3.4 em folha toda no Brasil. A 0.3.1 só mudou a ordem do ranking, os avisos e a segurança; a 0.3.2 e a 0.3.3, a janela e a Caixa de Ferramentas; a 0.3.4, as folhas de fronteira.
 
 ## Como foi feito
 
@@ -135,7 +135,7 @@ O relatório completo está em [exemplo/relatorio.html](exemplo/relatorio.html).
 
 ## Teste do programa
 
-A janela foi percorrida do começo ao fim no QGIS 3.34.4 (Qt 5) e no QGIS 4.4.1 (Qt 6), em Linux, com uma folha IBGE 1:25.000 (EDGV 2.1.3) e um servidor que imita a API: chave errada, limite de envio, resposta cortada, resposta lenta, cancelamento, revisão de marca e recálculo. As funções para agente foram testadas nos dois. A 0.3.1 também foi testada com pasta de saída que já tinha arquivos do usuário, retomada depois de cancelar, GeoPackage falso e texto estranho no tipo de vegetação. Na 0.3.2, a janela foi aberta em telas simuladas de 800 × 600 a 1920 × 1040. Na 0.3.3, o item da Caixa de Ferramentas abriu a janela com as três abas, nos dois QGIS. No Windows, a 0.3.2 instalou e abriu. Falta testar a avaliação completa no Windows, com um WMS real, com a API real, pelo complemento MCP e com um zip EDGV 3.0 Topo saído da produção.
+A janela foi percorrida do começo ao fim no QGIS 3.34.4 (Qt 5) e no QGIS 4.4.1 (Qt 6), em Linux, com uma folha IBGE 1:25.000 (EDGV 2.1.3) e um servidor que imita a API: chave errada, limite de envio, resposta cortada, resposta lenta, cancelamento, revisão de marca e recálculo. As funções para agente foram testadas nos dois. A 0.3.1 também foi testada com pasta de saída que já tinha arquivos do usuário, retomada depois de cancelar, GeoPackage falso e texto estranho no tipo de vegetação. Na 0.3.2, a janela foi aberta em telas simuladas de 800 × 600 a 1920 × 1040. Na 0.3.3, o item da Caixa de Ferramentas abriu a janela com as três abas, nos dois QGIS. Na 0.3.4, oito cartas de teste internas deram a mesma nota da 0.3.3, e o recorte foi testado em folhas 1:100.000 de Ponta Porã e Foz do Iguaçu. Na de Ponta Porã, com 31% da área no Brasil, os quadros caíram de 56 para 23. Ainda não há aqui a nota de uma folha de fronteira. No Windows, a 0.3.2 instalou e abriu. Falta testar a avaliação completa no Windows, com um WMS real, com a API real, pelo complemento MCP e com um zip EDGV 3.0 Topo saído da produção.
 
 ## Origem dos dados
 

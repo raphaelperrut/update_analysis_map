@@ -2,6 +2,17 @@
 
 > **Não use as versões 0.1.0, 0.2.0 e 0.3.0 com dados reais.** Elas podem apagar pastas suas chamadas `vetores`, `quadros` ou `respostas`, se a pasta de saída for a pasta das cartas, e podem gravar em texto claro, no `tarefa.json`, a senha de um WMS. Se já usou um WMS com senha, apague os `tarefa.json` antes de compartilhar a saída.
 
+## 0.3.4 (02/01/2027)
+
+- **A conferência é feita só dentro do Brasil.** Em folha de fronteira, o lado de fora aparece em cinza para a IA e não entra na nota. Quadro todo fora do Brasil não é perguntado.
+- As feições da carta são cortadas na divisa, com folga de 2 mm na escala da carta e no mínimo 100 m, para não perder o rio da divisa.
+- Falta em célula partida pela divisa conta só na proporção que está no Brasil.
+- Limite embutido: IBGE, Malha Municipal Digital 2025, trecho terrestre. No litoral nada muda.
+
+> **Atenção:** folha de fronteira preparada em versão anterior é refeita ao clicar em *Preparar quadros* ou *Avaliar cartas*, e as respostas da IA e a nota antigas dela são apagadas sem pergunta. Para guardá-las, use outra pasta de saída.
+
+Folha toda no Brasil mantém as respostas já gravadas e dá a mesma nota da 0.3.3. A janela e o agente (0.1.3) não mudaram.
+
 ## 0.3.3 (31/12/2026)
 
 - **Um item só na Caixa de Ferramentas de Processamento.** "Aderência de Cartas" abre a janela completa, com as três abas: Cartas e imagem, Resultado e Mapa do Brasil. As ferramentas "1. Avaliar cartas" e "2. Calcular notas", da 0.3.2, saíram.

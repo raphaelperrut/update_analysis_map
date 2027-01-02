@@ -67,6 +67,19 @@ A nota não mede essa falta. Para uma cidade nova não passar despercebida, a ca
 
 Esses tamanhos também são provisórios.
 
+## Folhas de fronteira
+
+A conferência é feita só dentro do Brasil. Em folha cortada pela divisa com outro país:
+
+- **Imagem:** o lado de fora aparece em cinza para a IA. Quadro todo fora do Brasil não é perguntado.
+- **Feições da carta:** são cortadas na divisa, com uma folga de 2 mm na escala da carta e no mínimo 100 m. São 100 m em 1:50.000 e 200 m em 1:100.000. Rio desenhado como linha fica inteiro quando pelo menos metade dele está dentro do Brasil ou nessa folga.
+- **O que falta na carta:** em célula partida pela divisa, conta só na proporção que está no Brasil.
+- **Aviso:** o relatório diz quanto da folha entrou na conferência. Folha toda fora do Brasil é recusada.
+
+Só a divisa terrestre recorta. No litoral nada muda, e folha toda no Brasil passa sem nenhum efeito.
+
+O limite é o da Malha Municipal Digital 2025 do IBGE (`BR_Pais_2025`), trecho terrestre, simplificado a 5 m. Comparado com imagem atual em oito pontos da fronteira, acompanha o rio ou a rua da divisa. Onde o rio mudou de curso, como em um trecho do Guaporé, a diferença chega a cerca de 200 m. **É uma referência para triagem, não a demarcação oficial.**
+
 ## Como a falta vira tamanho (N)
 
 | Falta | Quanto soma em N |

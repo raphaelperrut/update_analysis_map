@@ -4,7 +4,7 @@ Plugin do QGIS que compara os vetores de uma ou mais cartas topográficas com um
 
 A nota vai de 0 a 1: **1 é carta em dia, 0 é nada mais coincide**.
 
-> **Versão 0.3.3, experimental.** A nota serve para triagem: os limites não foram calibrados, e o operador deve conferir as marcas antes de decidir. Veja os [limites conhecidos](docs/limites.md).
+> **Versão 0.3.4, experimental.** A nota serve para triagem: os limites não foram calibrados, e o operador deve conferir as marcas antes de decidir. Veja os [limites conhecidos](docs/limites.md).
 
 ![Janela do plugin com as duas folhas de Palmas em ordem de nota: MI 1644-1 com 0,93 e MI 1644-3 com 0,98](docs/figuras/janela_resultado.png)
 
@@ -65,6 +65,21 @@ Toda versão nova sai na mesma página. O passo a passo, a atualização e o que
 3. Quando ele terminar, volte ao plugin e clique em **Calcular notas**.
 
 Esse caminho não precisa de MCP. Quem tem chave da API da Anthropic pode deixar o plugin enviar os quadros sozinho.
+
+## Folhas de fronteira: só dentro do Brasil
+
+As cartas têm vetores só do lado brasileiro, mas a imagem cobre a folha inteira. Para o outro país não ser contado como feição que falta, o plugin confere **só a parte da folha que está no Brasil**:
+
+- o lado de fora aparece em cinza para a IA e não entra na nota;
+- os quadros que ficam todos fora não são perguntados, o que poupa tokens;
+- há uma folga em volta da divisa, para não perder o rio ou a estrada que corre sobre ela;
+- o relatório avisa quanto da folha entrou na conta.
+
+Não há nada a configurar: o limite do IBGE já vem no plugin. Folha toda no Brasil dá a mesma nota da versão anterior, e no litoral nada muda.
+
+> **Já avaliou folhas de fronteira em versão anterior à 0.3.4?** Ao clicar em *Preparar quadros* ou *Avaliar cartas*, o plugin refaz essas folhas e **apaga as respostas da IA e a nota antigas, sem perguntar**. Para guardá-las, use outra pasta de saída. As respostas das outras folhas são aproveitadas.
+
+Os detalhes estão em [docs/metodo.md](docs/metodo.md#folhas-de-fronteira).
 
 ## Para que serve cada opção
 
@@ -207,5 +222,6 @@ As figuras e o relatório de exemplo não são código e têm licença própria:
 - **Imagem:** CBERS-4A, sensor WPM, cena CBERS_4A_WPM_20250907_208_126_L4, de 07/09/2025. Crédito: INPE. [CC BY-SA 3.0](https://registry.opendata.aws/cbers/). Fusão de 2 m e ajuste de cores feitos neste projeto.
 - **Figuras que combinam os dois** (`docs/figuras/`) e o **relatório de exemplo** (`docs/exemplo/`): CC BY-SA 4.0.
 - **Grade e limites do mapa do Brasil** (`aderencia_cartas/dados/grade_brasil.json`): articulação 1:100.000 da ANA; Mapa Índice Digital 2021 e malhas territoriais do IBGE. Gerada por `ferramentas/gera_grade_brasil.py`.
+- **Limite do Brasil usado na conferência** (`aderencia_cartas/dados/limite_brasil.json`): IBGE, Malha Municipal Digital 2025, trecho terrestre, simplificado a 5 m.
 
 Nenhum arquivo de vetor das cartas e nenhuma imagem original são distribuídos aqui.
